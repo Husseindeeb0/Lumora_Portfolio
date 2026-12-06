@@ -8,7 +8,7 @@ use App\Features\HomeContent\Models\HomeContent;
 use App\Features\HomeContent\Models\Slider;
 use Database\Seeders\HomeContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Storage;
+use Tests\Fakes\FakeImageStorage;
 use Tests\TestCase;
 
 class HomePageTest extends TestCase
@@ -19,14 +19,13 @@ class HomePageTest extends TestCase
     {
         parent::setUp();
 
-        Storage::fake('public');
         $this->seed(HomeContentSeeder::class);
     }
 
     public function test_visitors_get_the_whole_homepage_in_one_request(): void
     {
-        Slider::create(['image' => 'sliders/d.png', 'type' => SliderType::Desktop, 'sort_order' => 1]);
-        Slider::create(['image' => 'sliders/m.png', 'type' => SliderType::Mobile, 'sort_order' => 1]);
+        Slider::create(['image_path' => '/lumora-images/sliders/d.webp', 'image_file_id' => 'd', 'type' => SliderType::Desktop, 'sort_order' => 1]);
+        Slider::create(['image_path' => '/lumora-images/sliders/m.webp', 'image_file_id' => 'm', 'type' => SliderType::Mobile, 'sort_order' => 1]);
 
         $this->getJson('/api/home')
             ->assertOk()
@@ -36,7 +35,7 @@ class HomePageTest extends TestCase
             ->assertJsonCount(3, 'data.work_steps')
             ->assertJsonCount(4, 'data.stats')
             ->assertJsonPath('data.stats.0.key', 'skilled_therapists')
-            ->assertJsonPath('data.sliders.desktop.0.image_url', Storage::disk('public')->url('sliders/d.png'));
+            ->assertJsonPath('data.sliders.desktop.0.image_url', FakeImageStorage::URL.'/lumora-images/sliders/d.webp');
     }
 
     public function test_the_homepage_is_cached(): void

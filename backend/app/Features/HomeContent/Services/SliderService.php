@@ -5,7 +5,8 @@ namespace App\Features\HomeContent\Services;
 use App\Features\HomeContent\DTOs\Sliders\CreateSliderData;
 use App\Features\HomeContent\Enums\SliderType;
 use App\Features\HomeContent\Models\Slider;
-use App\Integrations\Images\ImageManager;
+use App\Integrations\Images\DTOs\StoredImage;
+use App\Integrations\Images\Services\ImageService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +19,7 @@ class SliderService
     private const IMAGE_FOLDER = 'sliders';
 
     public function __construct(
-        private readonly ImageManager $images,
+        private readonly ImageService $images,
         private readonly HomePageService $homePage,
     ) {}
 
@@ -35,14 +36,21 @@ class SliderService
     }
 
     /**
-     * The new slider is added at the end of its type's list.
+     * The new slider is added at the end of its type's list. Each type has a maximum number of sliders.
      */
     public function createSlider(CreateSliderData $data): Slider
     {
+        $max = config('home_content.max_sliders_per_type');
+
+        if (Slider::query()->where('type', $data->type)->count() >= $max) {
+            abort(409, "You can add at most {$max} {$data->type->value} sliders. Delete one first.");
+        }
+
         $slider = new Slider(['type' => $data->type]);
 
-        $this->images->replace($data->image, self::IMAGE_FOLDER, null, function (string $path) use ($slider, $data) {
-            $slider->image = $path;
+        $this->images->replace($data->image, $data->type->imageProfile(), self::IMAGE_FOLDER, null, function (StoredImage $stored) use ($slider, $data) {
+            $slider->image_path = $stored->path;
+            $slider->image_file_id = $stored->fileId;
             $slider->sort_order = (int) Slider::query()->where('type', $data->type)->max('sort_order') + 1;
             $slider->save();
         });
@@ -54,8 +62,11 @@ class SliderService
 
     public function updateSlider(Slider $slider, UploadedFile $image): Slider
     {
-        $this->images->replace($image, self::IMAGE_FOLDER, $slider->image, function (string $path) use ($slider) {
-            $slider->update(['image' => $path]);
+        $this->images->replace($image, $slider->type->imageProfile(), self::IMAGE_FOLDER, $slider->image_file_id, function (StoredImage $stored) use ($slider) {
+            $slider->update([
+                'image_path' => $stored->path,
+                'image_file_id' => $stored->fileId,
+            ]);
         });
 
         $this->homePage->clearCache();
@@ -68,7 +79,7 @@ class SliderService
         DB::transaction(function () use ($slider) {
             $slider->delete();
             // Deleted only after the row is gone for good.
-            $this->images->delete($slider->image);
+            $this->images->delete($slider->image_file_id);
             $this->homePage->clearCache();
         });
     }

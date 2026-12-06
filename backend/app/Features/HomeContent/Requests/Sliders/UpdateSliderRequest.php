@@ -2,7 +2,8 @@
 
 namespace App\Features\HomeContent\Requests\Sliders;
 
-use App\Integrations\Images\ImageRules;
+use App\Features\HomeContent\Models\Slider;
+use App\Integrations\Images\Rules\ImageRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateSliderRequest extends FormRequest
@@ -19,8 +20,11 @@ class UpdateSliderRequest extends FormRequest
      */
     public function rules(): array
     {
+        /** @var Slider $slider */
+        $slider = $this->route('slider');
+
         return [
-            'image' => ImageRules::required(),
+            'image' => ImageRule::required($slider->type->imageProfile()),
         ];
     }
 }

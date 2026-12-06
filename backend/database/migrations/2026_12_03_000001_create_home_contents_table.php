@@ -11,11 +11,13 @@ return new class extends Migration
         Schema::create('home_contents', function (Blueprint $table) {
             $table->id('home_content_id');
             $table->text('about_text')->nullable();
-            $table->string('about_image')->nullable();
+            $table->string('about_image_path')->nullable();
+            $table->string('about_image_file_id')->nullable();
             $table->text('mission')->nullable();
             $table->text('vision')->nullable();
             $table->string('services_section_title')->nullable();
-            $table->string('extra_services_background')->nullable();
+            $table->string('extra_services_background_path')->nullable();
+            $table->string('extra_services_background_file_id')->nullable();
             $table->timestamps();
         });
     }

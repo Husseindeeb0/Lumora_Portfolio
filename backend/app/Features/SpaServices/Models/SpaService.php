@@ -18,8 +18,10 @@ class SpaService extends Model
         'name',
         'short_description',
         'long_description',
-        'main_image',
-        'side_image',
+        'main_image_path',
+        'main_image_file_id',
+        'side_image_path',
+        'side_image_file_id',
     ];
 
     /**

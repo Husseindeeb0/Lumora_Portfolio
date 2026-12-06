@@ -18,7 +18,8 @@ class Testimonial extends Model
         'name',
         'role',
         'message',
-        'image',
+        'image_path',
+        'image_file_id',
         'rating',
         'status',
     ];

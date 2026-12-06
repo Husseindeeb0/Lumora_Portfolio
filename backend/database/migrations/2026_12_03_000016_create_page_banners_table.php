@@ -12,7 +12,8 @@ return new class extends Migration
             $table->id('page_banner_id');
             $table->string('key', 50)->unique();
             $table->string('title');
-            $table->string('image')->nullable();
+            $table->string('image_path')->nullable();
+            $table->string('image_file_id')->nullable();
             $table->timestamps();
         });
     }

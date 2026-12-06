@@ -16,7 +16,8 @@ class WorkStep extends Model
     protected $fillable = [
         'title',
         'description',
-        'image',
+        'image_path',
+        'image_file_id',
         'sort_order',
     ];
 

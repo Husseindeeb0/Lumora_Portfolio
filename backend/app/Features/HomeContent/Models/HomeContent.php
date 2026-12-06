@@ -15,10 +15,12 @@ class HomeContent extends Model
      */
     protected $fillable = [
         'about_text',
-        'about_image',
+        'about_image_path',
+        'about_image_file_id',
         'mission',
         'vision',
         'services_section_title',
-        'extra_services_background',
+        'extra_services_background_path',
+        'extra_services_background_file_id',
     ];
 }

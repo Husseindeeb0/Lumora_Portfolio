@@ -7,7 +7,6 @@ use App\Features\HomeContent\Models\Stat;
 use App\Features\HomeContent\Models\WorkStep;
 use Database\Seeders\HomeContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class WorkStepsAndStatsTest extends TestCase
@@ -18,7 +17,6 @@ class WorkStepsAndStatsTest extends TestCase
     {
         parent::setUp();
 
-        Storage::fake('public');
         $this->seed(HomeContentSeeder::class);
         $this->actingAs(Admin::factory()->create(), 'web');
     }
@@ -34,13 +32,15 @@ class WorkStepsAndStatsTest extends TestCase
     public function test_edit_a_work_step_text_keeps_its_image(): void
     {
         $step = WorkStep::first();
-        $step->update(['image' => 'work-steps/kept.png']);
+        $kept = $this->imageStorage->existing('work-steps');
+        $step->update(['image_path' => $kept->path, 'image_file_id' => $kept->fileId]);
 
         $this->putJson("/api/work-steps/{$step->work_step_id}", ['title' => 'New title', 'description' => 'New text'])
             ->assertOk()
             ->assertJsonPath('data.title', 'New title');
 
-        $this->assertSame('work-steps/kept.png', $step->refresh()->image);
+        $this->assertSame($kept->fileId, $step->refresh()->image_file_id);
+        $this->imageStorage->assertExists($kept->fileId);
     }
 
     public function test_edit_a_work_step_with_a_new_image(): void
@@ -54,7 +54,9 @@ class WorkStepsAndStatsTest extends TestCase
             'image' => $this->fakeImage(),
         ], ['Accept' => 'application/json'])->assertOk();
 
-        Storage::disk('public')->assertExists($step->refresh()->image);
+        $step->refresh();
+        $this->imageStorage->assertExists($step->image_file_id);
+        $this->assertStringStartsWith('/lumora-images/work-steps/', $step->image_path);
     }
 
     public function test_update_all_four_stats(): void

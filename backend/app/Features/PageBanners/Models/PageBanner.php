@@ -16,6 +16,7 @@ class PageBanner extends Model
     protected $fillable = [
         'key',
         'title',
-        'image',
+        'image_path',
+        'image_file_id',
     ];
 }

@@ -15,7 +15,8 @@ class Slider extends Model
      * @var list<string>
      */
     protected $fillable = [
-        'image',
+        'image_path',
+        'image_file_id',
         'type',
         'sort_order',
     ];

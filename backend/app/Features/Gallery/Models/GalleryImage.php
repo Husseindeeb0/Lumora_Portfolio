@@ -17,7 +17,8 @@ class GalleryImage extends Model
      */
     protected $fillable = [
         'spa_service_id',
-        'image',
+        'image_path',
+        'image_file_id',
     ];
 
     /**

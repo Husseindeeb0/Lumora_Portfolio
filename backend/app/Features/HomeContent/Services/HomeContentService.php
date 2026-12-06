@@ -4,7 +4,9 @@ namespace App\Features\HomeContent\Services;
 
 use App\Features\HomeContent\DTOs\HomeContent\UpdateHomeContentData;
 use App\Features\HomeContent\Models\HomeContent;
-use App\Integrations\Images\ImageManager;
+use App\Integrations\Images\DTOs\StoredImage;
+use App\Integrations\Images\Enums\ImageProfile;
+use App\Integrations\Images\Services\ImageService;
 use Illuminate\Http\UploadedFile;
 
 /**
@@ -12,10 +14,16 @@ use Illuminate\Http\UploadedFile;
  */
 class HomeContentService
 {
-    private const IMAGE_FOLDER = 'home';
+    /**
+     * Each image field: its ImageKit folder and size profile. The columns are <field>_path and <field>_file_id.
+     */
+    private const IMAGES = [
+        'about_image' => ['folder' => 'about', 'profile' => ImageProfile::Standard],
+        'extra_services_background' => ['folder' => 'extra-services', 'profile' => ImageProfile::FullWidth],
+    ];
 
     public function __construct(
-        private readonly ImageManager $images,
+        private readonly ImageService $images,
         private readonly HomePageService $homePage,
     ) {}
 
@@ -43,11 +51,11 @@ class HomeContentService
     }
 
     /**
-     * Upload each new image, then save the row once. Each image is handled by ImageManager::replace,
+     * Upload each new image, then save the row once. Each image is handled by ImageService::replace,
      * one inside the other: if the save fails, every new image is removed again, and old images are
      * deleted only after everything succeeded.
      *
-     * @param  array<string, UploadedFile>  $images  Column name => new image.
+     * @param  array<string, UploadedFile>  $images  Field name => new image.
      */
     private function saveWithImages(HomeContent $content, array $images): void
     {
@@ -57,11 +65,13 @@ class HomeContentService
             return;
         }
 
-        $column = array_key_first($images);
+        $field = array_key_first($images);
         $image = array_shift($images);
+        $settings = self::IMAGES[$field];
 
-        $this->images->replace($image, self::IMAGE_FOLDER, $content->{$column}, function (string $path) use ($content, $column, $images) {
-            $content->{$column} = $path;
+        $this->images->replace($image, $settings['profile'], $settings['folder'], $content->{"{$field}_file_id"}, function (StoredImage $stored) use ($content, $field, $images) {
+            $content->{"{$field}_path"} = $stored->path;
+            $content->{"{$field}_file_id"} = $stored->fileId;
             $this->saveWithImages($content, $images);
         });
     }

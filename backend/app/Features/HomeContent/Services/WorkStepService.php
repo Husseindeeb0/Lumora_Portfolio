@@ -4,7 +4,9 @@ namespace App\Features\HomeContent\Services;
 
 use App\Features\HomeContent\DTOs\WorkSteps\UpdateWorkStepData;
 use App\Features\HomeContent\Models\WorkStep;
-use App\Integrations\Images\ImageManager;
+use App\Integrations\Images\DTOs\StoredImage;
+use App\Integrations\Images\Enums\ImageProfile;
+use App\Integrations\Images\Services\ImageService;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -15,7 +17,7 @@ class WorkStepService
     private const IMAGE_FOLDER = 'work-steps';
 
     public function __construct(
-        private readonly ImageManager $images,
+        private readonly ImageService $images,
         private readonly HomePageService $homePage,
     ) {}
 
@@ -35,8 +37,9 @@ class WorkStepService
         if ($data->image === null) {
             $workStep->save();
         } else {
-            $this->images->replace($data->image, self::IMAGE_FOLDER, $workStep->image, function (string $path) use ($workStep) {
-                $workStep->image = $path;
+            $this->images->replace($data->image, ImageProfile::Standard, self::IMAGE_FOLDER, $workStep->image_file_id, function (StoredImage $stored) use ($workStep) {
+                $workStep->image_path = $stored->path;
+                $workStep->image_file_id = $stored->fileId;
                 $workStep->save();
             });
         }

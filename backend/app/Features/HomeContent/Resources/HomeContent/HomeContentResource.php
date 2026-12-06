@@ -3,7 +3,7 @@
 namespace App\Features\HomeContent\Resources\HomeContent;
 
 use App\Features\HomeContent\Models\HomeContent;
-use App\Integrations\Images\ImageManager;
+use App\Integrations\Images\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -17,15 +17,15 @@ class HomeContentResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $images = resolve(ImageManager::class);
+        $images = resolve(ImageService::class);
 
         return [
             'about_text' => $this->about_text,
-            'about_image_url' => $images->url($this->about_image),
+            'about_image_url' => $images->url($this->about_image_path),
             'mission' => $this->mission,
             'vision' => $this->vision,
             'services_section_title' => $this->services_section_title,
-            'extra_services_background_url' => $images->url($this->extra_services_background),
+            'extra_services_background_url' => $images->url($this->extra_services_background_path),
         ];
     }
 }

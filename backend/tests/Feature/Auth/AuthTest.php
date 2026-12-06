@@ -70,7 +70,7 @@ class AuthTest extends TestCase
     {
         $admin = Admin::factory()->create();
 
-        for ($i = 0; $i < config('auth.login_throttle.max_attempts'); $i++) {
+        for ($i = 0; $i < config('rate_limits.login.max_attempts'); $i++) {
             $this->login($admin->email, 'wrong-password')->assertUnprocessable();
         }
 
@@ -80,13 +80,13 @@ class AuthTest extends TestCase
 
         $seconds = $response->json('retry_after');
         $this->assertIsInt($seconds);
-        $this->assertTrue($seconds > 0 && $seconds <= config('auth.login_throttle.lockout_seconds'));
+        $this->assertTrue($seconds > 0 && $seconds <= config('rate_limits.login.lockout_seconds'));
         $response->assertHeader('Retry-After', $seconds);
     }
 
     public function test_one_ip_is_limited_per_minute_across_all_emails(): void
     {
-        $limit = config('auth.login_throttle.ip_limit_per_minute');
+        $limit = config('rate_limits.login.ip_limit_per_minute');
 
         // Different emails each time, so only the per-IP limit can trigger.
         for ($i = 0; $i < $limit; $i++) {

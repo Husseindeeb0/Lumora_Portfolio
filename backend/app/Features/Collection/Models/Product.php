@@ -17,7 +17,8 @@ class Product extends Model
         'name',
         'description',
         'price',
-        'image',
+        'image_path',
+        'image_file_id',
     ];
 
     /**

@@ -7,9 +7,9 @@ use App\Features\HomeContent\Models\HomeContent;
 use Database\Seeders\HomeContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Fakes\FakeImageStorage;
 use Tests\TestCase;
 
 class HomeContentTest extends TestCase
@@ -20,7 +20,6 @@ class HomeContentTest extends TestCase
     {
         parent::setUp();
 
-        Storage::fake('public');
         $this->seed(HomeContentSeeder::class);
     }
 
@@ -83,8 +82,8 @@ class HomeContentTest extends TestCase
 
     public function test_about_text_and_image_are_saved_in_one_request(): void
     {
-        Storage::disk('public')->put('home/old.png', 'old');
-        HomeContent::query()->update(['about_image' => 'home/old.png']);
+        $old = $this->imageStorage->existing('about');
+        HomeContent::query()->update(['about_image_path' => $old->path, 'about_image_file_id' => $old->fileId]);
         $before = HomeContent::first();
 
         $response = $this->patchWithFiles(['about_text' => 'New about', 'about_image' => $this->fakeImage()])
@@ -92,10 +91,11 @@ class HomeContentTest extends TestCase
             ->assertJsonPath('data.about_text', 'New about')
             ->assertJsonPath('data.mission', $before->mission);
 
-        $path = HomeContent::first()->about_image;
-        Storage::disk('public')->assertExists($path);
-        Storage::disk('public')->assertMissing('home/old.png');
-        $response->assertJsonPath('data.about_image_url', Storage::disk('public')->url($path));
+        $content = HomeContent::first();
+        $this->imageStorage->assertExists($content->about_image_file_id);
+        $this->imageStorage->assertMissing($old->fileId);
+        $this->assertStringStartsWith('/lumora-images/about/', $content->about_image_path);
+        $response->assertJsonPath('data.about_image_url', FakeImageStorage::URL.$content->about_image_path);
     }
 
     public function test_only_the_extra_services_background_can_be_sent(): void
@@ -106,8 +106,10 @@ class HomeContentTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.about_text', $before->about_text);
 
-        Storage::disk('public')->assertExists(HomeContent::first()->extra_services_background);
-        $this->assertNull(HomeContent::first()->about_image);
+        $content = HomeContent::first();
+        $this->imageStorage->assertExists($content->extra_services_background_file_id);
+        $this->assertStringStartsWith('/lumora-images/extra-services/', $content->extra_services_background_path);
+        $this->assertNull($content->about_image_path);
     }
 
     public function test_both_images_at_once(): void
@@ -116,8 +118,9 @@ class HomeContentTest extends TestCase
             ->assertOk();
 
         $content = HomeContent::first();
-        $this->assertCount(2, Storage::disk('public')->allFiles());
-        Storage::disk('public')->assertExists([$content->about_image, $content->extra_services_background]);
+        $this->assertSame(2, $this->imageStorage->count());
+        $this->imageStorage->assertExists($content->about_image_file_id);
+        $this->imageStorage->assertExists($content->extra_services_background_file_id);
     }
 
     /**
@@ -142,16 +145,25 @@ class HomeContentTest extends TestCase
             'php renamed to .jpg' => [fn () => self::realUpload('shell.jpg', '<?php echo "hacked"; ?>')],
             'svg' => [fn () => self::realUpload('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')],
             'over 5 MB' => [fn (TestCase $test) => $test->fakeImage()->size(6000)],
+            'narrower than the minimum' => [fn (TestCase $test) => $test->fakeImage(500, 400)],
+            'too large to resize' => [fn (TestCase $test) => $test->fakeImage(6001, 10)],
         ];
     }
 
     #[DataProvider('badImages')]
-    public function test_images_are_checked_by_content_type_and_size(callable $makeFile): void
+    public function test_images_are_checked_by_content_type_size_and_dimensions(callable $makeFile): void
     {
         $this->patchWithFiles(['about_image' => $makeFile($this)])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['about_image']);
 
-        $this->assertSame([], Storage::disk('public')->allFiles());
+        $this->assertSame(0, $this->imageStorage->count());
+    }
+
+    public function test_the_extra_services_background_must_be_full_width(): void
+    {
+        $this->patchWithFiles(['extra_services_background' => $this->fakeImage(1200, 800)])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['extra_services_background' => 'at least 1600 pixels wide']);
     }
 }

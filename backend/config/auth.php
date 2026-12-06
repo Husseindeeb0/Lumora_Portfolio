@@ -130,22 +130,4 @@ return [
         'password' => env('ADMIN_PASSWORD'),
     ],
 
-    /*
-    |--------------------------------------------------------------------------
-    | Login Rate Limits
-    |--------------------------------------------------------------------------
-    |
-    | max_attempts and lockout_seconds: failed logins allowed for one email
-    | from one IP address, and how long that pair stays locked afterwards.
-    | ip_limit_per_minute: login requests allowed from one IP address per
-    | minute for any email, against guessing across many accounts.
-    |
-    */
-
-    'login_throttle' => [
-        'max_attempts' => (int) env('AUTH_LOGIN_MAX_ATTEMPTS', 5),
-        'lockout_seconds' => (int) env('AUTH_LOGIN_LOCKOUT_SECONDS', 60),
-        'ip_limit_per_minute' => (int) env('AUTH_LOGIN_IP_LIMIT_PER_MINUTE', 10),
-    ],
-
 ];

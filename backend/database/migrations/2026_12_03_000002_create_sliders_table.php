@@ -10,7 +10,8 @@ return new class extends Migration
     {
         Schema::create('sliders', function (Blueprint $table) {
             $table->id('slider_id');
-            $table->string('image');
+            $table->string('image_path');
+            $table->string('image_file_id');
             $table->string('type', 20);
             $table->unsignedInteger('sort_order')->default(0);
             $table->index(['type', 'sort_order']);

@@ -12,7 +12,8 @@ return new class extends Migration
             $table->id('team_member_id');
             $table->string('name');
             $table->string('role');
-            $table->string('image')->nullable();
+            $table->string('image_path')->nullable();
+            $table->string('image_file_id')->nullable();
             $table->timestamps();
         });
     }

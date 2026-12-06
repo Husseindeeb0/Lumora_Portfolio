@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'imagekit' => [
+        // Server-side uploads need only the private key; the public key is for uploads straight from a browser.
+        'private_key' => env('IMAGEKIT_PRIVATE_KEY'),
+        'url_endpoint' => env('IMAGEKIT_URL_ENDPOINT'),
+        'connect_timeout_seconds' => (int) env('IMAGEKIT_CONNECT_TIMEOUT_SECONDS', 5),
+        'timeout_seconds' => (int) env('IMAGEKIT_TIMEOUT_SECONDS', 30),
+    ],
+
 ];

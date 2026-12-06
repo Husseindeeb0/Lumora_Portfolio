@@ -2,11 +2,8 @@
 
 namespace App\Providers;
 
-use App\Integrations\Images\ImageStorage;
-use App\Integrations\Images\LocalImageStorage;
-use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\RateLimiter;
+use App\Integrations\Images\Storage\IImageStorage;
+use App\Integrations\Images\Storage\ImageKitStorage;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -17,8 +14,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // The one place that decides where images are stored. ImageKit will replace this line.
-        $this->app->singleton(ImageStorage::class, LocalImageStorage::class);
+        // The one place that decides where images are stored. Switching provider changes only this line.
+        $this->app->singleton(IImageStorage::class, ImageKitStorage::class);
     }
 
     /**
@@ -26,11 +23,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Used by the login route as 'throttle:login'.
-        RateLimiter::for('login', function (Request $request) {
-            return Limit::perMinute(config('auth.login_throttle.ip_limit_per_minute'))->by($request->ip());
-        });
-
         // The rule every admin password must follow (Password::defaults() in validation).
         Password::defaults(fn () => Password::min(8)->max(255)->letters()->numbers());
     }

@@ -12,7 +12,8 @@ return new class extends Migration
             $table->id('work_step_id');
             $table->string('title');
             $table->text('description');
-            $table->string('image')->nullable();
+            $table->string('image_path')->nullable();
+            $table->string('image_file_id')->nullable();
             $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
         });

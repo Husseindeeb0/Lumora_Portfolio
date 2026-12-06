@@ -22,6 +22,8 @@ them to .NET when that helps.
   "Eloquent binds parameters, so no SQL injection") and which ones still need work. The user must be
   able to tell their mentor exactly what is handled and why.
 - When something important is decided, add it to this file so it survives context compaction.
+- **Names say what a file is**: interfaces start with `I` (`IImageStorage`), services end in `Service`,
+  test-only code is `Fake...` under `tests/`. Folders and names follow the existing features' pattern.
 
 ## Backend architecture
 
@@ -38,16 +40,36 @@ them to .NET when that helps.
 - `routes/api.php` loads every `Features/*/routes.php`. Each has public routes and admin routes behind
   `auth:sanctum`.
 - Migrations, factories, seeders, middleware, providers and config stay in their standard Laravel places.
-- `app/Integrations/Images/`: everything about images lives here (storage, validation rules, limits),
-  behind the `ImageStorage` interface (`store`, `delete`, `url`), bound in `AppServiceProvider`. The
-  provider will be **ImageKit** (decided; built later, together with background jobs for deleting old
-  images after the transaction commits). Features never call ImageKit directly. Store only paths in the
-  database, never full URLs. Where background jobs live is still to be discussed.
-  Files: `ImageStorage` (interface), `LocalImageStorage` (temporary, `public` disk; needs
-  `php artisan storage:link`), `ImageManager` (what features use: `replace()` uploads, saves through a
-  callback, removes the new file if saving fails, deletes the old one after commit; `delete()`; `url()`),
-  `ImageRules` (`required()` / `optional()`: jpg/jpeg/png/webp by real content, no SVG, max 5 MB).
-  Resources turn paths into URLs with `resolve(ImageManager::class)->url()`.
+- `app/Integrations/Images/` (implemented, tests in `tests/Feature/Integrations`): everything about images,
+  on **ImageKit**. Features never call ImageKit; they use `ImageService` and `ImageRule` only.
+  - `Storage/IImageStorage` (interface: `upload`, `delete(fileId)`, `url(path)`), `Storage/ImageKitStorage`
+    (Laravel's `Http` client, not the SDK: the SDK cannot set a timeout and `Http::fake()` can test ours).
+    Bound in `AppServiceProvider`; changing provider = one new class + that binding.
+  - `Services/ImageService`: `replace(image, profile, folder, oldFileId, save)` counts the upload
+    (`image-uploads` limiter), converts to WebP with GD, turns phone photos upright (EXIF), scales down to
+    the profile's max width keeping the shape (never enlarges), names it with a ULID, uploads, calls
+    `save(StoredImage)`, deletes the new file if saving fails and the old one after commit. A failed delete
+    is logged (`report()`), never shown to the admin. `delete(fileId)`, `url(path)`.
+  - `Rules/ImageRule`: `required(ImageProfile)` / `optional(ImageProfile)`, used in every feature's Form
+    Request. jpg/jpeg/png/webp by real content, no SVG, max file size, min width of the profile, and a hard
+    max width/height (bigger is rejected without being opened, to save memory).
+  - `Enums/ImageProfile`: `FullWidth` (desktop sliders, page banners, extra services background) and
+    `Standard` (everything else, all mobile images). `DTOs/StoredImage`: `path` + `fileId`.
+  - All numbers are in `.env` → `config/images.php`; credentials and timeouts → `config/services.php`
+    `imagekit`. Only the private key is used (uploads go through the backend; the public key is only for
+    browser uploads, so it is not used).
+  - ImageKit folders: `lumora-images/<feature folder>/` (fixed root, not in `.env`).
+  - Each image column is two columns: `<name>_path` (builds the URL) and `<name>_file_id` (ImageKit deletes
+    by file ID). Never store full URLs. Resources use `resolve(ImageService::class)->url($this->x_path)`.
+  - Next: a queued background job for deletes (with retries); where jobs live is still to be discussed.
+- Rate limiting: every named limiter is in `app/Providers/RateLimitServiceProvider.php`, every number in
+  `config/rate_limits.php` (from `.env`). Counters live in the cache.
+- Every number that may change (limits, sizes, counts, timeouts) goes in `.env` through a config file.
+- PHP settings (`C:\php\php.ini` locally, the server's php.ini in production): `upload_max_filesize = 10M`,
+  `post_max_size = 25M` (above our 5 MB rule so Laravel can answer with a clear message),
+  `memory_limit = 256M`, `extension=gd`, `extension=exif`, and `curl.cainfo` / `openssl.cafile` pointing
+  to a CA bundle (`C:/php/extras/ssl/cacert.pem`) so HTTPS calls work.
+- Laravel Boost is installed (dev only): guidelines in `backend/CLAUDE.md`, MCP server in the root `.mcp.json`.
 - File uploads on update are sent as POST with `_method=PUT` or `_method=PATCH` (PHP reads files only on
   POST). Images are fields of their normal update endpoint, not separate endpoints. Use PATCH when a
   form changes only part of a record.
@@ -91,8 +113,8 @@ The admin dashboard home is not a feature: its counts come from each feature's l
 - One error message for a wrong email or password; never return the password or remember token.
 - The `sessions.user_id` column keeps Laravel's name (its session handler requires it) and holds the admin_id.
 - Implemented: `POST /api/auth/login` (failed tries per email+IP and per-IP requests a minute are limited;
-  the numbers are `AUTH_LOGIN_*` in `.env` → `config/auth.php` `login_throttle`; the per-IP limiter is
-  `throttle:login` in `AppServiceProvider`), `POST /api/auth/logout`, `GET /api/auth/me`. Login from an origin outside
+  the numbers are `AUTH_LOGIN_*` in `.env` → `config/rate_limits.php` `login`; the per-IP limiter is
+  `throttle:login` in `RateLimitServiceProvider`), `POST /api/auth/logout`, `GET /api/auth/me`. Login from an origin outside
   `SANCTUM_STATEFUL_DOMAINS` gets 403. Tests: `tests/Feature/Auth/AuthTest.php`.
 - The frontend must call `GET /sanctum/csrf-cookie` first, send requests with credentials, and send the
   `XSRF-TOKEN` cookie back as the `X-XSRF-TOKEN` header. `FRONTEND_URL` sets the allowed CORS origin.
@@ -116,6 +138,7 @@ The admin dashboard home is not a feature: its counts come from each feature's l
   service layer must return a clear message); its inquiries are kept with `spa_service_id` set to null.
 - Only one phone may be primary: the service unsets the old one.
 - Seeders create predefined rows with `firstOrCreate`, so running them again changes nothing.
+- Slider limit: at most `HOME_MAX_SLIDERS_PER_TYPE` (10) per type (`config/home_content.php`), `abort(409)`.
 - Open question: add `sort_order` to services, benefits, extra services, gallery images, products,
   team members, phones and social links (only sliders and work steps have it now). The user said
   sorting is important.
@@ -156,8 +179,10 @@ Bring up the items that apply to the feature being built. Not every item fits ev
 - `php artisan optimize` for production; measure before optimizing.
 
 **Testing**
-- `tests/TestCase.php` has `fakeImage()` (a real tiny PNG; GD is not installed). Laravel's fake files
-  report their type from the name, so content checks are tested with real `UploadedFile`s.
+- `tests/TestCase.php` binds `tests/Fakes/FakeImageStorage` (in memory) for every test, so no test calls
+  ImageKit, and calls `Http::preventStrayRequests()`. `fakeImage(width, height)` makes a real PNG with GD
+  (default 1600 × 900 passes every profile). Laravel's fake files report their type from the name, so
+  content checks are tested with real `UploadedFile`s.
 
 **Feature-based architecture**
 - Keep clear feature boundaries; communication between features is fine, without extra interfaces.

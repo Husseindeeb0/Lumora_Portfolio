@@ -13,8 +13,10 @@ return new class extends Migration
             $table->string('name');
             $table->text('short_description');
             $table->text('long_description')->nullable();
-            $table->string('main_image')->nullable();
-            $table->string('side_image')->nullable();
+            $table->string('main_image_path')->nullable();
+            $table->string('main_image_file_id')->nullable();
+            $table->string('side_image_path')->nullable();
+            $table->string('side_image_file_id')->nullable();
             $table->timestamps();
         });
     }

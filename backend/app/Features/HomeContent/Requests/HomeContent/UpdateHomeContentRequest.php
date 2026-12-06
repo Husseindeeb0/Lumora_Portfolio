@@ -2,7 +2,8 @@
 
 namespace App\Features\HomeContent\Requests\HomeContent;
 
-use App\Integrations\Images\ImageRules;
+use App\Integrations\Images\Enums\ImageProfile;
+use App\Integrations\Images\Rules\ImageRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateHomeContentRequest extends FormRequest
@@ -23,11 +24,11 @@ class UpdateHomeContentRequest extends FormRequest
     {
         return [
             'about_text' => ['sometimes', 'nullable', 'string', 'max:10000'],
-            'about_image' => ImageRules::optional(),
+            'about_image' => ImageRule::optional(ImageProfile::Standard),
             'mission' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'vision' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'services_section_title' => ['sometimes', 'required', 'string', 'max:255'],
-            'extra_services_background' => ImageRules::optional(),
+            'extra_services_background' => ImageRule::optional(ImageProfile::FullWidth),
         ];
     }
 }

@@ -5,7 +5,8 @@ namespace Tests\Feature\HomeContent;
 use App\Features\Admins\Models\Admin;
 use App\Features\HomeContent\Models\Slider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class SlidersTest extends TestCase
@@ -16,14 +17,17 @@ class SlidersTest extends TestCase
     {
         parent::setUp();
 
-        Storage::fake('public');
         $this->actingAs(Admin::factory()->create(), 'web');
+    }
+
+    private function postSlider(string $type, ?UploadedFile $image = null): TestResponse
+    {
+        return $this->post('/api/sliders', ['image' => $image ?? $this->fakeImage(), 'type' => $type], ['Accept' => 'application/json']);
     }
 
     private function addSlider(string $type): Slider
     {
-        $this->post('/api/sliders', ['image' => $this->fakeImage(), 'type' => $type], ['Accept' => 'application/json'])
-            ->assertCreated();
+        $this->postSlider($type)->assertCreated();
 
         return Slider::query()->latest('slider_id')->firstOrFail();
     }
@@ -34,7 +38,7 @@ class SlidersTest extends TestCase
         $this->assertSame(2, $this->addSlider('desktop')->sort_order);
         $this->assertSame(1, $this->addSlider('mobile')->sort_order);
 
-        Storage::disk('public')->assertExists(Slider::pluck('image')->all());
+        $this->assertSame(3, $this->imageStorage->count());
     }
 
     public function test_list_can_be_filtered_by_type(): void
@@ -49,24 +53,47 @@ class SlidersTest extends TestCase
 
     public function test_type_must_be_desktop_or_mobile(): void
     {
-        $this->post('/api/sliders', ['image' => $this->fakeImage(), 'type' => 'tablet'], ['Accept' => 'application/json'])
+        $this->postSlider('tablet')
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['type']);
+    }
+
+    public function test_desktop_sliders_need_a_wider_image_than_mobile_ones(): void
+    {
+        $this->postSlider('mobile', $this->fakeImage(800, 1400))->assertCreated();
+
+        $this->postSlider('desktop', $this->fakeImage(800, 1400))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['image' => 'at least 1600 pixels wide']);
+    }
+
+    public function test_each_type_has_a_maximum_number_of_sliders(): void
+    {
+        config(['home_content.max_sliders_per_type' => 2]);
+        $this->addSlider('desktop');
+        $this->addSlider('desktop');
+
+        $this->postSlider('desktop')
+            ->assertConflict()
+            ->assertJsonPath('message', 'You can add at most 2 desktop sliders. Delete one first.');
+
+        $this->assertSame(2, $this->imageStorage->count());
+        $this->addSlider('mobile');
     }
 
     public function test_replace_image_with_method_spoofing(): void
     {
         $slider = $this->addSlider('desktop');
-        $oldImage = $slider->image;
+        $oldFileId = $slider->image_file_id;
 
         // How the frontend sends a file update: POST with _method=PUT.
         $this->post("/api/sliders/{$slider->slider_id}", ['_method' => 'PUT', 'image' => $this->fakeImage()], ['Accept' => 'application/json'])
             ->assertOk();
 
         $slider->refresh();
-        $this->assertNotSame($oldImage, $slider->image);
-        Storage::disk('public')->assertMissing($oldImage);
-        Storage::disk('public')->assertExists($slider->image);
+        $this->assertNotSame($oldFileId, $slider->image_file_id);
+        $this->imageStorage->assertMissing($oldFileId);
+        $this->imageStorage->assertExists($slider->image_file_id);
     }
 
     public function test_delete_removes_the_slider_and_its_image(): void
@@ -76,6 +103,6 @@ class SlidersTest extends TestCase
         $this->deleteJson("/api/sliders/{$slider->slider_id}")->assertNoContent();
 
         $this->assertModelMissing($slider);
-        Storage::disk('public')->assertMissing($slider->image);
+        $this->imageStorage->assertMissing($slider->image_file_id);
     }
 }

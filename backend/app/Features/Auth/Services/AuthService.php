@@ -26,8 +26,8 @@ class AuthService
 
     public function __construct()
     {
-        $this->maxAttempts = config('auth.login_throttle.max_attempts');
-        $this->lockoutSeconds = config('auth.login_throttle.lockout_seconds');
+        $this->maxAttempts = config('rate_limits.login.max_attempts');
+        $this->lockoutSeconds = config('rate_limits.login.lockout_seconds');
     }
 
     /**

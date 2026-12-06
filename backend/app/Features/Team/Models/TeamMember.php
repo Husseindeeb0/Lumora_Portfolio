@@ -16,6 +16,7 @@ class TeamMember extends Model
     protected $fillable = [
         'name',
         'role',
-        'image',
+        'image_path',
+        'image_file_id',
     ];
 }
