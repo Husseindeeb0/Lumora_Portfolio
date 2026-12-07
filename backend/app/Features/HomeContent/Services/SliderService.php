@@ -74,6 +74,23 @@ class SliderService
         return $slider;
     }
 
+    /**
+     * @param  list<int>  $ids  Every slider ID of this type, in the new order.
+     * @return Collection<int, Slider>
+     */
+    public function reorderSliders(SliderType $type, array $ids): Collection
+    {
+        DB::transaction(function () use ($ids) {
+            foreach ($ids as $index => $id) {
+                Slider::query()->whereKey($id)->update(['sort_order' => $index + 1]);
+            }
+
+            $this->homePage->clearCache();
+        });
+
+        return $this->getSliders($type);
+    }
+
     public function deleteSlider(Slider $slider): void
     {
         DB::transaction(function () use ($slider) {

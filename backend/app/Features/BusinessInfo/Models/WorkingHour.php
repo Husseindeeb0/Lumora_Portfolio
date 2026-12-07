@@ -2,6 +2,7 @@
 
 namespace App\Features\BusinessInfo\Models;
 
+use App\Features\BusinessInfo\Enums\Weekday;
 use Illuminate\Database\Eloquent\Model;
 
 class WorkingHour extends Model
@@ -25,7 +26,7 @@ class WorkingHour extends Model
     protected function casts(): array
     {
         return [
-            'day' => 'integer',
+            'day' => Weekday::class,
         ];
     }
 }

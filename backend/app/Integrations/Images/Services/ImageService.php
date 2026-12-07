@@ -4,11 +4,11 @@ namespace App\Integrations\Images\Services;
 
 use App\Integrations\Images\DTOs\StoredImage;
 use App\Integrations\Images\Enums\ImageProfile;
+use App\Integrations\Images\Jobs\DeleteImageJob;
 use App\Integrations\Images\Storage\IImageStorage;
 use GdImage;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -19,7 +19,7 @@ use Throwable;
  *
  * Every upload is counted by the 'image-uploads' rate limiter, converted to WebP, scaled down to its
  * profile's max width (never enlarged), and given a random unique name. It works through IImageStorage,
- * so it does not know which provider keeps the files.
+ * so it does not know which provider keeps the files. Deleting is done in the background by DeleteImageJob.
  */
 class ImageService
 {
@@ -31,6 +31,10 @@ class ImageService
      * Upload $image, then call $save with where it was stored (usually to save its path and file ID).
      * If $save fails, the new image is deleted again, so no unused files are left behind.
      * After success the old image, if any, is deleted.
+     *
+     * Call it outside a database transaction (do the database work inside $save): the upload is a slow
+     * external call that should not keep a transaction open, and the clean-up job after a failed save
+     * would be rolled back together with that transaction.
      *
      * @param  callable(StoredImage $stored): void  $save
      *
@@ -45,7 +49,7 @@ class ImageService
         try {
             $save($stored);
         } catch (Throwable $exception) {
-            $this->deleteNow($stored->fileId);
+            $this->delete($stored->fileId);
 
             throw $exception;
         }
@@ -56,8 +60,12 @@ class ImageService
     }
 
     /**
-     * Delete an image once the current database transaction has committed (at once if there is none),
-     * so a rolled-back change never loses the image it still points to.
+     * Queue the image for deletion in the background (a row in the `jobs` table).
+     *
+     * Called inside a transaction (e.g. deleting a slider), the job row is saved in that same transaction:
+     * if the transaction rolls back, the job disappears with it and the image the row still points to is
+     * kept; if it commits, the worker deletes the image and retries until it succeeds.
+     * This needs QUEUE_CONNECTION=database (the same database as the data).
      */
     public function delete(?string $fileId): void
     {
@@ -65,25 +73,12 @@ class ImageService
             return;
         }
 
-        DB::afterCommit(fn () => $this->deleteNow($fileId));
+        DeleteImageJob::dispatch($fileId);
     }
 
     public function url(?string $path): ?string
     {
         return $path ? $this->storage->url($path) : null;
-    }
-
-    /**
-     * The change is already saved when this runs, so a failure must not turn it into an error for the admin.
-     * The failure is logged; the planned background job will retry it instead.
-     */
-    private function deleteNow(string $fileId): void
-    {
-        try {
-            $this->storage->delete($fileId);
-        } catch (Throwable $exception) {
-            report($exception);
-        }
     }
 
     /**

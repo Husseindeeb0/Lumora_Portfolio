@@ -16,6 +16,7 @@ class Phone extends Model
     protected $fillable = [
         'number',
         'is_primary',
+        'sort_order',
     ];
 
     /**
@@ -25,6 +26,7 @@ class Phone extends Model
     {
         return [
             'is_primary' => 'boolean',
+            'sort_order' => 'integer',
         ];
     }
 }

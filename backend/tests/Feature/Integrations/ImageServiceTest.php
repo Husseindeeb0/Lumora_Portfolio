@@ -4,17 +4,23 @@ namespace Tests\Feature\Integrations;
 
 use App\Integrations\Images\DTOs\StoredImage;
 use App\Integrations\Images\Enums\ImageProfile;
+use App\Integrations\Images\Jobs\DeleteImageJob;
 use App\Integrations\Images\Services\ImageService;
-use App\Integrations\Images\Storage\IImageStorage;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Facades\Queue;
 use RuntimeException;
-use Tests\Fakes\FakeImageStorage;
 use Tests\TestCase;
 
+/**
+ * Tests use QUEUE_CONNECTION=sync (phpunit.xml): a dispatched job runs at once, unless the test fakes
+ * the queue or switches to the database queue.
+ */
 class ImageServiceTest extends TestCase
 {
+    use RefreshDatabase;
+
     private function images(): ImageService
     {
         return resolve(ImageService::class);
@@ -61,12 +67,15 @@ class ImageServiceTest extends TestCase
         $this->assertSame([700, 500], array_slice($this->uploadedSize($stored), 0, 2));
     }
 
-    public function test_when_saving_fails_the_new_image_is_removed_and_the_old_one_kept(): void
+    public function test_when_saving_fails_the_new_image_is_queued_for_deletion_and_the_old_one_kept(): void
     {
+        Queue::fake();
         $old = $this->imageStorage->existing('about');
+        $saved = null;
 
         try {
-            $this->images()->replace($this->fakeImage(), ImageProfile::Standard, 'about', $old->fileId, function () {
+            $this->images()->replace($this->fakeImage(), ImageProfile::Standard, 'about', $old->fileId, function (StoredImage $stored) use (&$saved) {
+                $saved = $stored;
                 throw new RuntimeException('database down');
             });
             $this->fail('The exception should be thrown again.');
@@ -74,35 +83,39 @@ class ImageServiceTest extends TestCase
             //
         }
 
-        $this->assertSame(1, $this->imageStorage->count());
-        $this->imageStorage->assertExists($old->fileId);
+        Queue::assertPushed(DeleteImageJob::class, fn (DeleteImageJob $job) => $job->fileId === $saved->fileId);
+        Queue::assertNotPushed(DeleteImageJob::class, fn (DeleteImageJob $job) => $job->fileId === $old->fileId);
     }
 
-    public function test_an_image_is_not_deleted_when_the_transaction_rolls_back(): void
+    public function test_delete_queues_a_background_job(): void
     {
-        $kept = $this->imageStorage->existing('sliders');
-
-        DB::beginTransaction();
-        $this->images()->delete($kept->fileId);
-        DB::rollBack();
-
-        $this->imageStorage->assertExists($kept->fileId);
-    }
-
-    public function test_a_failed_delete_is_logged_instead_of_failing_the_saved_change(): void
-    {
-        Exceptions::fake();
-        $this->app->instance(IImageStorage::class, new class extends FakeImageStorage
-        {
-            public function delete(string $fileId): void
-            {
-                throw new RuntimeException('ImageKit is down');
-            }
-        });
+        Queue::fake();
 
         $this->images()->delete('file-1');
+        $this->images()->delete(null);
 
-        Exceptions::assertReported(RuntimeException::class);
+        Queue::assertPushed(DeleteImageJob::class, 1);
+        Queue::assertPushed(DeleteImageJob::class, fn (DeleteImageJob $job) => $job->fileId === 'file-1');
+    }
+
+    /**
+     * With the database queue the job row is saved in the same transaction as the data: a rollback
+     * removes it, so the image the data still points to is never deleted.
+     */
+    public function test_the_job_is_kept_only_when_the_transaction_commits(): void
+    {
+        config(['queue.default' => 'database']);
+
+        DB::beginTransaction();
+        $this->images()->delete('rolled-back');
+        DB::rollBack();
+
+        $this->assertDatabaseCount('jobs', 0);
+
+        DB::transaction(fn () => $this->images()->delete('committed'));
+
+        $this->assertDatabaseCount('jobs', 1);
+        $this->assertStringContainsString('committed', DB::table('jobs')->value('payload'));
     }
 
     public function test_uploads_are_rate_limited_per_image(): void

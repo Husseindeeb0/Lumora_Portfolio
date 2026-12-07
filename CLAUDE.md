@@ -35,7 +35,13 @@ them to .NET when that helps.
   service per table; a feature can have several.
 - Flow: Request (validation) → DTO (typed input) → Service (business logic) → Model → Resource (JSON).
 - Naming: controllers keep Laravel's resource names (`index`, `store`, `show`, `update`, `destroy`) so
-  every feature looks the same. Routes are always written out explicitly (no `apiResource`). Service methods use descriptive names: `getAdmins`, `createAdmin`,
+  every feature looks the same; the only extra name is `reorder`.
+- Ordering pattern: lists the admin orders have `sort_order` (new rows go to the end) and
+  `PUT /<resource>/order` with `{ "ids": [...] }` (every ID exactly once: `size` + `distinct` + `exists`
+  rules), saved in a transaction, answered with the reordered list. The `order` route is declared before
+  `{id}`. Sliders are reordered per type (`{ "type", "ids" }`).
+- DTO naming: one `<Model>Data` when adding and editing take the same fields (`PhoneData`);
+  `Create<Model>Data` / `Update<Model>Data` when they differ. Routes are always written out explicitly (no `apiResource`). Service methods use descriptive names: `getAdmins`, `createAdmin`,
   `updateAdmin`, `deleteAdmin`.
 - `routes/api.php` loads every `Features/*/routes.php`. Each has public routes and admin routes behind
   `auth:sanctum`.
@@ -48,8 +54,9 @@ them to .NET when that helps.
   - `Services/ImageService`: `replace(image, profile, folder, oldFileId, save)` counts the upload
     (`image-uploads` limiter), converts to WebP with GD, turns phone photos upright (EXIF), scales down to
     the profile's max width keeping the shape (never enlarges), names it with a ULID, uploads, calls
-    `save(StoredImage)`, deletes the new file if saving fails and the old one after commit. A failed delete
-    is logged (`report()`), never shown to the admin. `delete(fileId)`, `url(path)`.
+    `save(StoredImage)`, then queues the old file's deletion (or the new file's, if saving failed).
+    `delete(fileId)` queues `DeleteImageJob`; `url(path)`. Call `replace()` outside a transaction (do the
+    database work inside `save`).
   - `Rules/ImageRule`: `required(ImageProfile)` / `optional(ImageProfile)`, used in every feature's Form
     Request. jpg/jpeg/png/webp by real content, no SVG, max file size, min width of the profile, and a hard
     max width/height (bigger is rejected without being opened, to save memory).
@@ -61,7 +68,18 @@ them to .NET when that helps.
   - ImageKit folders: `lumora-images/<feature folder>/` (fixed root, not in `.env`).
   - Each image column is two columns: `<name>_path` (builds the URL) and `<name>_file_id` (ImageKit deletes
     by file ID). Never store full URLs. Resources use `resolve(ImageService::class)->url($this->x_path)`.
-  - Next: a queued background job for deletes (with retries); where jobs live is still to be discussed.
+  - `Jobs/DeleteImageJob` (implemented): Laravel's built-in queue, no custom table. `dispatch($fileId)` adds
+    a row to `jobs`; the worker runs `handle(IImageStorage)`, removes the row on success, retries with
+    backoff on failure, then moves it to `failed_jobs` with the error (`php artisan queue:retry all`).
+    404 counts as success, so running twice is harmless. `IMAGE_DELETE_TRIES` and
+    `IMAGE_DELETE_BACKOFF_SECONDS` in `.env` → `config/images.php` `delete_job`.
+- Background jobs: Laravel's built-in queue with `QUEUE_CONNECTION=database`. It must stay `database`
+  (same database as the data, `after_commit` false): a job dispatched inside a transaction is saved or
+  rolled back with it. Switching to Redis would need `->afterCommit()` on those dispatches. Jobs live in
+  the module that owns them (`Integrations/<X>/Jobs/`, `Features/<X>/Jobs/`), not in a central folder.
+  The worker is a separate process: `composer run dev` starts the server and `queue:listen` together
+  locally; production needs Supervisor running `php artisan queue:work`. Tests use `QUEUE_CONNECTION=sync`
+  (jobs run at once) or `Queue::fake()`.
 - Rate limiting: every named limiter is in `app/Providers/RateLimitServiceProvider.php`, every number in
   `config/rate_limits.php` (from `.env`). Counters live in the cache.
 - Every number that may change (limits, sizes, counts, timeouts) goes in `.env` through a config file.
@@ -73,7 +91,7 @@ them to .NET when that helps.
 - File uploads on update are sent as POST with `_method=PUT` or `_method=PATCH` (PHP reads files only on
   POST). Images are fields of their normal update endpoint, not separate endpoints. Use PATCH when a
   form changes only part of a record.
-- Caching (approved for the public homepage only): Laravel's built-in `Cache` with `CACHE_STORE=database`
+- Caching (approved for the public homepage and the public business info only): Laravel's built-in `Cache` with `CACHE_STORE=database`
   (the `cache` table from Laravel's default migration, also used by the rate limiter). Switching to `file` or
   `redis` later is an `.env` change. Any other caching needs the user's approval first.
 - The cache may hold only plain arrays (`serializable_classes => false`), so cache finished responses,
@@ -93,7 +111,7 @@ them to .NET when that helps.
 | Auth | No tables. Login, logout, current admin ("me"). Session cookie auth |
 | Admins | `admins` (model `Admin`, also the auth model). List, add, edit, delete. Editing your own profile uses the same edit endpoint |
 | HomeContent (implemented, tests in `tests/Feature/HomeContent`) | Public `GET /home` (one cached response for the whole page). Admin: one `PATCH /home-content` for all its texts and both images (only sent fields change; no separate image endpoints), and separate CRUD per table. `StatKey` enum. `home_contents` (one row: about_text, about_image, mission, vision, services_section_title, extra_services_background), `sliders` (type desktop/mobile), `work_steps` (3 predefined), `stats` (4 predefined, by `key`), `extra_services` |
-| BusinessInfo | `phones` (is_primary), `contact_details` (type email/location), `social_links`, `working_hours` (day 1 = Monday ... 7 = Sunday; a missing day is closed) |
+| BusinessInfo (implemented, tests in `tests/Feature/BusinessInfo`) | Public `GET /business-info` (cached like `/home`: phones, emails, locations, social links, working hours). Admin: CRUD per table + `PUT /<table>/order`. `phones` (exactly one `is_primary` while phones exist: the first is primary, marking another moves it, deleting the primary passes it to the first remaining; unmarking the primary is a 409), `contact_details` (type email/location; email values must be valid emails), `social_links` (`SocialPlatform` enum, each platform once, http/https URLs), `working_hours` (`Weekday` enum, day 1 = Monday ... 7 = Sunday, each day once, `HH:MM`, closes after opens; a missing day is closed). No seeder: the user wants it empty for now |
 | SpaServices | `spa_services` (short and long description, main and side image), `service_benefits` |
 | Gallery | `gallery_images` (each linked to a service) |
 | Collection | `products` (price optional; none shows "Price on Request") |
@@ -139,9 +157,9 @@ The admin dashboard home is not a feature: its counts come from each feature's l
 - Only one phone may be primary: the service unsets the old one.
 - Seeders create predefined rows with `firstOrCreate`, so running them again changes nothing.
 - Slider limit: at most `HOME_MAX_SLIDERS_PER_TYPE` (10) per type (`config/home_content.php`), `abort(409)`.
-- Open question: add `sort_order` to services, benefits, extra services, gallery images, products,
-  team members, phones and social links (only sliders and work steps have it now). The user said
-  sorting is important.
+- `sort_order` + reorder endpoint (decided): sliders, phones, contact details and social links have them.
+  Still to add when those features are built: services, benefits, extra services, gallery images,
+  products, team members.
 
 ## Checklist from the user's mentor
 

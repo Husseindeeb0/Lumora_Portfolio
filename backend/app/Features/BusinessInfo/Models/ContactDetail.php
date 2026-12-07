@@ -17,6 +17,7 @@ class ContactDetail extends Model
     protected $fillable = [
         'type',
         'value',
+        'sort_order',
     ];
 
     /**
@@ -26,6 +27,7 @@ class ContactDetail extends Model
     {
         return [
             'type' => ContactDetailType::class,
+            'sort_order' => 'integer',
         ];
     }
 }

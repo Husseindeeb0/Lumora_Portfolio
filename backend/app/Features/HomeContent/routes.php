@@ -22,6 +22,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('sliders')->group(function () {
         Route::get('/', [SliderController::class, 'index']);
         Route::post('/', [SliderController::class, 'store']);
+        // Before '{slider}', so "order" is not read as a slider ID.
+        Route::put('order', [SliderController::class, 'reorder']);
         Route::put('{slider}', [SliderController::class, 'update']);
         Route::delete('{slider}', [SliderController::class, 'destroy']);
     });

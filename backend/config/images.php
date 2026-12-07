@@ -31,6 +31,16 @@ return [
     // 0-100. 80 keeps photos looking the same at a much smaller file size.
     'webp_quality' => (int) env('IMAGE_WEBP_QUALITY', 80),
 
+    /*
+    | The background job that deletes images from ImageKit (DeleteImageJob).
+    | tries: attempts before it moves to the failed_jobs table.
+    | backoff_seconds: wait before each retry (10 s, 1 min, 5 min, 15 min).
+    */
+    'delete_job' => [
+        'tries' => (int) env('IMAGE_DELETE_TRIES', 5),
+        'backoff_seconds' => array_map('intval', explode(',', (string) env('IMAGE_DELETE_BACKOFF_SECONDS', '10,60,300,900'))),
+    ],
+
     'profiles' => [
         'full_width' => [
             'min_width' => (int) env('IMAGE_FULL_WIDTH_MIN_WIDTH', 1600),

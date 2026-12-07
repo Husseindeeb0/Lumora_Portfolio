@@ -10,8 +10,9 @@ return new class extends Migration
     {
         Schema::create('phones', function (Blueprint $table) {
             $table->id('phone_id');
-            $table->string('number', 30);
+            $table->string('number', 30)->unique();
             $table->boolean('is_primary')->default(false);
+            $table->unsignedInteger('sort_order')->default(0)->index();
             $table->timestamps();
         });
     }

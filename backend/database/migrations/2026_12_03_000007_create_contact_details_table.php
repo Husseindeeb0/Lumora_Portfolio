@@ -10,8 +10,9 @@ return new class extends Migration
     {
         Schema::create('contact_details', function (Blueprint $table) {
             $table->id('contact_detail_id');
-            $table->string('type', 20)->index();
+            $table->string('type', 20);
             $table->string('value');
+            $table->unsignedInteger('sort_order')->default(0)->index();
             $table->timestamps();
         });
     }

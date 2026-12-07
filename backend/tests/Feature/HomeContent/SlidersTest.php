@@ -96,6 +96,24 @@ class SlidersTest extends TestCase
         $this->imageStorage->assertExists($slider->image_file_id);
     }
 
+    public function test_each_type_is_reordered_separately(): void
+    {
+        $first = $this->addSlider('desktop');
+        $second = $this->addSlider('desktop');
+        $mobile = $this->addSlider('mobile');
+
+        $this->putJson('/api/sliders/order', ['type' => 'desktop', 'ids' => [$second->slider_id, $mobile->slider_id]])
+            ->assertJsonValidationErrors(['ids.1']);
+
+        $this->putJson('/api/sliders/order', ['type' => 'desktop', 'ids' => [$second->slider_id, $first->slider_id]])
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.slider_id', $second->slider_id)
+            ->assertJsonPath('data.1.sort_order', 2);
+
+        $this->assertSame(1, $mobile->refresh()->sort_order);
+    }
+
     public function test_delete_removes_the_slider_and_its_image(): void
     {
         $slider = $this->addSlider('mobile');

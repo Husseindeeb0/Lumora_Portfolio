@@ -10,8 +10,9 @@ return new class extends Migration
     {
         Schema::create('social_links', function (Blueprint $table) {
             $table->id('social_link_id');
-            $table->string('platform', 50);
-            $table->string('url');
+            $table->string('platform', 50)->unique();
+            $table->string('url', 2048);
+            $table->unsignedInteger('sort_order')->default(0)->index();
             $table->timestamps();
         });
     }
