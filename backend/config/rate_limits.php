@@ -15,6 +15,8 @@
 |
 | image_uploads.max_per_minute: images one admin may upload per minute,
 | in all features together.
+| inquiries.max_per_hour: contact form messages one IP address may send per
+| hour (the public form is spammed on the live site).
 |
 */
 
@@ -28,6 +30,10 @@ return [
 
     'image_uploads' => [
         'max_per_minute' => (int) env('IMAGE_UPLOADS_MAX_PER_MINUTE', 10),
+    ],
+
+    'inquiries' => [
+        'max_per_hour' => (int) env('INQUIRIES_MAX_PER_HOUR', 5),
     ],
 
 ];

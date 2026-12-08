@@ -28,5 +28,10 @@ class RateLimitServiceProvider extends ServiceProvider
             return Limit::perMinute(config('rate_limits.image_uploads.max_per_minute'))
                 ->by($request->user()?->getAuthIdentifier() ?? $request->ip());
         });
+
+        // Contact form messages per IP address. Used by the public inquiries route.
+        RateLimiter::for('inquiries', function (Request $request) {
+            return Limit::perHour(config('rate_limits.inquiries.max_per_hour'))->by($request->ip());
+        });
     }
 }
