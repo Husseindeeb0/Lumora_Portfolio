@@ -9,13 +9,12 @@ use App\Features\Admins\Requests\StoreAdminRequest;
 use App\Features\Admins\Requests\UpdateAdminRequest;
 use App\Features\Admins\Resources\AdminResource;
 use App\Features\Admins\Services\AdminService;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
-class AdminController extends Controller
+class AdminController
 {
     public function __construct(
         private readonly AdminService $adminService,

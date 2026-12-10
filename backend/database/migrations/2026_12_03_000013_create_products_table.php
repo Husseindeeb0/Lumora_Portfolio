@@ -10,11 +10,13 @@ return new class extends Migration
     {
         Schema::create('products', function (Blueprint $table) {
             $table->id('product_id');
-            $table->string('name');
+            $table->string('name', 100);
             $table->text('description');
+            // Null shows "Price on Request".
             $table->decimal('price', 10, 2)->nullable();
-            $table->string('image_path')->nullable();
-            $table->string('image_file_id')->nullable();
+            $table->string('image_path');
+            $table->string('image_file_id');
+            $table->unsignedInteger('sort_order')->default(0)->index();
             $table->timestamps();
         });
     }

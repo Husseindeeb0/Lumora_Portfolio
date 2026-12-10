@@ -7,7 +7,6 @@ use App\Features\HomeContent\Requests\ExtraServices\StoreExtraServiceRequest;
 use App\Features\HomeContent\Requests\ExtraServices\UpdateExtraServiceRequest;
 use App\Features\HomeContent\Resources\ExtraServices\ExtraServiceResource;
 use App\Features\HomeContent\Services\ExtraServiceService;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -15,7 +14,7 @@ use Illuminate\Http\Response;
 /**
  * Admin: extra services.
  */
-class ExtraServiceController extends Controller
+class ExtraServiceController
 {
     public function __construct(
         private readonly ExtraServiceService $extraServiceService,

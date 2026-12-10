@@ -2,7 +2,7 @@
 
 namespace App\Features\Inquiries\Services;
 
-use App\Features\Inquiries\DTOs\Inquiries\CreateInquiryData;
+use App\Features\Inquiries\DTOs\CreateInquiryData;
 use App\Features\Inquiries\Models\Inquiry;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
@@ -12,15 +12,17 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 class InquiryService
 {
     /**
-     * Newest first, a page at a time (size in config/pagination.php).
+     * Newest first, a page at a time (size in config/pagination.php), optionally filtered.
      *
      * @return LengthAwarePaginator<int, Inquiry>
      */
-    public function getInquiries(?bool $isRead): LengthAwarePaginator
+    public function getInquiries(?bool $isRead, ?string $name): LengthAwarePaginator
     {
         return Inquiry::query()
             ->with('spaService:spa_service_id,name')
             ->when($isRead !== null, fn ($query) => $query->where('is_read', $isRead))
+            // The value is a bound parameter, so it is safe from SQL injection.
+            ->when($name !== null, fn ($query) => $query->where('name', 'like', '%'.$name.'%'))
             ->latest('inquiry_id')
             ->paginate(config('pagination.inquiries_per_page'));
     }

@@ -44,7 +44,7 @@ class AdminsTest extends TestCase
 
         $this->getJson('/api/admins')->assertUnauthorized();
         $this->postJson('/api/admins', [])->assertUnauthorized();
-        $this->putJson("/api/admins/{$this->me->admin_id}", [])->assertUnauthorized();
+        $this->patchJson("/api/admins/{$this->me->admin_id}", [])->assertUnauthorized();
         $this->deleteJson("/api/admins/{$this->me->admin_id}")->assertUnauthorized();
     }
 
@@ -99,7 +99,7 @@ class AdminsTest extends TestCase
     {
         $other = Admin::factory()->create();
 
-        $this->putJson("/api/admins/{$other->admin_id}", [
+        $this->patchJson("/api/admins/{$other->admin_id}", [
             'name' => 'Renamed',
             'email' => 'renamed@example.com',
         ])
@@ -114,7 +114,7 @@ class AdminsTest extends TestCase
 
     public function test_update_own_profile_keeping_the_same_email(): void
     {
-        $this->putJson("/api/admins/{$this->me->admin_id}", [
+        $this->patchJson("/api/admins/{$this->me->admin_id}", [
             'name' => 'New Name',
             'email' => $this->me->email,
         ])->assertOk();
@@ -122,11 +122,25 @@ class AdminsTest extends TestCase
         $this->assertSame('New Name', $this->me->refresh()->name);
     }
 
+    public function test_patch_changes_only_what_was_sent(): void
+    {
+        $email = $this->me->email;
+
+        $this->patchJson("/api/admins/{$this->me->admin_id}", ['name' => 'Only Name'])
+            ->assertOk()
+            ->assertJsonPath('data.email', $email);
+
+        // Required fields cannot be cleared: a null password is an error, not "keep it".
+        $this->patchJson("/api/admins/{$this->me->admin_id}", ['password' => null])
+            ->assertJsonValidationErrors(['password']);
+        $this->assertTrue(Hash::check('password', $this->me->refresh()->password));
+    }
+
     public function test_update_refuses_an_email_used_by_another_admin(): void
     {
         $other = Admin::factory()->create();
 
-        $this->putJson("/api/admins/{$this->me->admin_id}", [
+        $this->patchJson("/api/admins/{$this->me->admin_id}", [
             'name' => 'Me',
             'email' => $other->email,
         ])
@@ -141,7 +155,7 @@ class AdminsTest extends TestCase
         $other->save();
         $this->addSession($other, 'phone-session');
 
-        $this->putJson("/api/admins/{$other->admin_id}", [
+        $this->patchJson("/api/admins/{$other->admin_id}", [
             'name' => $other->name,
             'email' => $other->email,
             'password' => 'newpass123',

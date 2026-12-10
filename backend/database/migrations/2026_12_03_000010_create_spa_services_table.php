@@ -10,13 +10,14 @@ return new class extends Migration
     {
         Schema::create('spa_services', function (Blueprint $table) {
             $table->id('spa_service_id');
-            $table->string('name');
+            $table->string('name', 100)->unique();
             $table->text('short_description');
             $table->text('long_description')->nullable();
-            $table->string('main_image_path')->nullable();
-            $table->string('main_image_file_id')->nullable();
-            $table->string('side_image_path')->nullable();
-            $table->string('side_image_file_id')->nullable();
+            $table->string('main_image_path');
+            $table->string('main_image_file_id');
+            $table->string('side_image_path');
+            $table->string('side_image_file_id');
+            $table->unsignedInteger('sort_order')->default(0)->index();
             $table->timestamps();
         });
     }

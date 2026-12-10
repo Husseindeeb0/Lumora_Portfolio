@@ -8,7 +8,6 @@ use App\Features\BusinessInfo\Requests\WorkingHours\StoreWorkingHourRequest;
 use App\Features\BusinessInfo\Requests\WorkingHours\UpdateWorkingHourRequest;
 use App\Features\BusinessInfo\Resources\WorkingHours\WorkingHourResource;
 use App\Features\BusinessInfo\Services\WorkingHourService;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -16,7 +15,7 @@ use Illuminate\Http\Response;
 /**
  * Admin: working hours, one day at a time (as in the live dashboard).
  */
-class WorkingHourController extends Controller
+class WorkingHourController
 {
     public function __construct(
         private readonly WorkingHourService $workingHourService,

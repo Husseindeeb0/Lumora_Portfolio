@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Features\Inquiries\Resources\Inquiries;
+namespace App\Features\Inquiries\Resources;
 
 use App\Features\Inquiries\Models\Inquiry;
 use Illuminate\Http\Request;

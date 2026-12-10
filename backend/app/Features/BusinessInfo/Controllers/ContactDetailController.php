@@ -9,7 +9,6 @@ use App\Features\BusinessInfo\Requests\ContactDetails\StoreContactDetailRequest;
 use App\Features\BusinessInfo\Requests\ContactDetails\UpdateContactDetailRequest;
 use App\Features\BusinessInfo\Resources\ContactDetails\ContactDetailResource;
 use App\Features\BusinessInfo\Services\ContactDetailService;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -17,7 +16,7 @@ use Illuminate\Http\Response;
 /**
  * Admin: emails and locations.
  */
-class ContactDetailController extends Controller
+class ContactDetailController
 {
     public function __construct(
         private readonly ContactDetailService $contactDetailService,

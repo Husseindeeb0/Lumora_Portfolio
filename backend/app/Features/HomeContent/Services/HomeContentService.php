@@ -41,7 +41,7 @@ class HomeContentService
     public function updateHomeContent(UpdateHomeContentData $data): HomeContent
     {
         $content = $this->getHomeContent();
-        $content->fill($data->texts);
+        $content->fill($data->fields);
 
         $this->saveWithImages($content, $data->images);
 

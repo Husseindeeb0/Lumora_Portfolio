@@ -33,5 +33,10 @@ class RateLimitServiceProvider extends ServiceProvider
         RateLimiter::for('inquiries', function (Request $request) {
             return Limit::perHour(config('rate_limits.inquiries.max_per_hour'))->by($request->ip());
         });
+
+        // Testimonials per IP address. Used by the testimonials store route.
+        RateLimiter::for('testimonials', function (Request $request) {
+            return Limit::perHour(config('rate_limits.testimonials.max_per_hour'))->by($request->ip());
+        });
     }
 }

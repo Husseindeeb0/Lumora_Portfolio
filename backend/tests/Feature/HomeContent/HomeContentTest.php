@@ -144,7 +144,7 @@ class HomeContentTest extends TestCase
             'text renamed to .png' => [fn () => self::realUpload('fake.png', 'not an image')],
             'php renamed to .jpg' => [fn () => self::realUpload('shell.jpg', '<?php echo "hacked"; ?>')],
             'svg' => [fn () => self::realUpload('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')],
-            'over 5 MB' => [fn (TestCase $test) => $test->fakeImage()->size(6000)],
+            'over 1 MB' => [fn (TestCase $test) => $test->fakeImage()->size(2000)],
             'narrower than the minimum' => [fn (TestCase $test) => $test->fakeImage(500, 400)],
             'too large to resize' => [fn (TestCase $test) => $test->fakeImage(6001, 10)],
         ];

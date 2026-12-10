@@ -6,11 +6,10 @@ use App\Features\Admins\Resources\AdminResource;
 use App\Features\Auth\DTOs\LoginData;
 use App\Features\Auth\Requests\LoginRequest;
 use App\Features\Auth\Services\AuthService;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
-class AuthController extends Controller
+class AuthController
 {
     public function __construct(
         private readonly AuthService $authService,

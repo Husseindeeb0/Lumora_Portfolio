@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Features\Gallery\DTOs\GalleryImages;
+namespace App\Features\Gallery\DTOs;
 
-use App\Features\Gallery\Requests\GalleryImages\StoreGalleryImageRequest;
+use App\Features\Gallery\Requests\StoreGalleryImageRequest;
 use Illuminate\Http\UploadedFile;
 
 final readonly class CreateGalleryImageData

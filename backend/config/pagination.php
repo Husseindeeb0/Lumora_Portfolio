@@ -13,6 +13,8 @@
 
 return [
 
-    'inquiries_per_page' => (int) env('PAGINATION_INQUIRIES_PER_PAGE', 15),
+    'inquiries_per_page' => (int) env('PAGINATION_INQUIRIES_PER_PAGE', 10),
+
+    'testimonials_per_page' => (int) env('PAGINATION_TESTIMONIALS_PER_PAGE', 10),
 
 ];

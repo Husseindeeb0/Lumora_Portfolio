@@ -11,7 +11,6 @@ use App\Features\HomeContent\Requests\Sliders\StoreSliderRequest;
 use App\Features\HomeContent\Requests\Sliders\UpdateSliderRequest;
 use App\Features\HomeContent\Resources\Sliders\SliderResource;
 use App\Features\HomeContent\Services\SliderService;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -19,7 +18,7 @@ use Illuminate\Http\Response;
 /**
  * Admin: desktop and mobile sliders.
  */
-class SliderController extends Controller
+class SliderController
 {
     public function __construct(
         private readonly SliderService $sliderService,

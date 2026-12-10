@@ -32,17 +32,15 @@ class AdminService
     }
 
     /**
-     * Edit any admin, including yourself. A new password logs that admin out everywhere,
-     * except in the session making this request.
+     * Edit any admin, including yourself; only the fields sent change. A new password logs that admin
+     * out everywhere, except in the session making this request.
      */
     public function updateAdmin(Admin $admin, UpdateAdminData $data, ?string $currentSessionId): Admin
     {
         DB::transaction(function () use ($admin, $data, $currentSessionId) {
-            $admin->name = $data->name;
-            $admin->email = $data->email;
+            $admin->fill($data->fields);
 
-            if ($data->password !== null) {
-                $admin->password = $data->password;
+            if ($data->changesPassword()) {
                 // A new remember token makes old "Remember me" cookies stop working.
                 $admin->setRememberToken(Str::random(60));
                 $this->endSessions($admin, $currentSessionId);

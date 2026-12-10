@@ -35,7 +35,7 @@ class InquiriesTest extends TestCase
 
     public function test_visitors_can_send_a_message_which_starts_unread(): void
     {
-        $service = SpaService::create(['name' => 'Facial', 'short_description' => 'Glow']);
+        $service = SpaService::create(['name' => 'Facial', 'short_description' => 'Glow', 'main_image_path' => '/m.webp', 'main_image_file_id' => 'm', 'side_image_path' => '/s.webp', 'side_image_file_id' => 's']);
 
         $this->postJson('/api/inquiries', $this->form(['spa_service_id' => $service->spa_service_id]))
             ->assertCreated()
@@ -111,6 +111,12 @@ class InquiriesTest extends TestCase
             ->assertJsonPath('data.1.name', 'First');
 
         $this->getJson('/api/inquiries?is_read=maybe')->assertUnprocessable();
+
+        $this->getJson('/api/inquiries?name=ir')
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('data.0.name', 'Third');
+        $this->getJson('/api/inquiries?name=ir&is_read=false')->assertJsonPath('meta.total', 2);
+        $this->getJson('/api/inquiries?name=')->assertJsonPath('meta.total', 3);
     }
 
     public function test_admins_open_mark_and_delete_a_message(): void

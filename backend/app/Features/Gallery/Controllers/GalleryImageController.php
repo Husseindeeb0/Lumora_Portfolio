@@ -2,30 +2,28 @@
 
 namespace App\Features\Gallery\Controllers;
 
-use App\Features\Gallery\DTOs\GalleryImages\CreateGalleryImageData;
-use App\Features\Gallery\DTOs\GalleryImages\UpdateGalleryImageData;
+use App\Features\Gallery\DTOs\CreateGalleryImageData;
+use App\Features\Gallery\DTOs\UpdateGalleryImageData;
 use App\Features\Gallery\Models\GalleryImage;
-use App\Features\Gallery\Requests\GalleryImages\StoreGalleryImageRequest;
-use App\Features\Gallery\Requests\GalleryImages\UpdateGalleryImageRequest;
-use App\Features\Gallery\Resources\GalleryImages\GalleryImageResource;
+use App\Features\Gallery\Requests\StoreGalleryImageRequest;
+use App\Features\Gallery\Requests\UpdateGalleryImageRequest;
+use App\Features\Gallery\Resources\GalleryImageResource;
 use App\Features\Gallery\Services\GalleryImageService;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
 /**
- * Admin: gallery images.
+ * Public: every gallery image (cached, no pagination). Admin: add, edit, delete.
  */
-class GalleryImageController extends Controller
+class GalleryImageController
 {
     public function __construct(
         private readonly GalleryImageService $galleryImageService,
     ) {}
 
-    public function index(): AnonymousResourceCollection
+    public function index(): JsonResponse
     {
-        return GalleryImageResource::collection($this->galleryImageService->getGalleryImages());
+        return response()->json($this->galleryImageService->getGalleryImages());
     }
 
     public function store(StoreGalleryImageRequest $request): JsonResponse

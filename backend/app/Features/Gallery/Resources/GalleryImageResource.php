@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Features\Gallery\Resources\GalleryImages;
+namespace App\Features\Gallery\Resources;
 
 use App\Features\Gallery\Models\GalleryImage;
 use App\Integrations\Images\Services\ImageService;

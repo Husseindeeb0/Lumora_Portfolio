@@ -9,7 +9,6 @@ use App\Features\BusinessInfo\Requests\Phones\StorePhoneRequest;
 use App\Features\BusinessInfo\Requests\Phones\UpdatePhoneRequest;
 use App\Features\BusinessInfo\Resources\Phones\PhoneResource;
 use App\Features\BusinessInfo\Services\PhoneService;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -17,7 +16,7 @@ use Illuminate\Http\Response;
 /**
  * Admin: phone numbers.
  */
-class PhoneController extends Controller
+class PhoneController
 {
     public function __construct(
         private readonly PhoneService $phoneService,

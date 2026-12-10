@@ -10,7 +10,7 @@
 | (keeping its shape). Images are never enlarged: one narrower than its
 | profile's min_width is rejected.
 |
-| max_file_size_kb: largest file accepted (5120 = 5 MB).
+| max_file_size_kb: largest file accepted (1024 = 1 MB).
 | max_upload_width / max_upload_height: anything bigger is rejected
 | without being opened, because resizing it would need too much memory.
 |
@@ -22,7 +22,7 @@
 
 return [
 
-    'max_file_size_kb' => (int) env('IMAGE_MAX_FILE_SIZE_KB', 5120),
+    'max_file_size_kb' => (int) env('IMAGE_MAX_FILE_SIZE_KB', 1024),
 
     'max_upload_width' => (int) env('IMAGE_MAX_UPLOAD_WIDTH', 6000),
 

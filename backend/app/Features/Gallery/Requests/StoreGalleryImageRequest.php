@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Features\Gallery\Requests\GalleryImages;
+namespace App\Features\Gallery\Requests;
 
 use App\Integrations\Images\Enums\ImageProfile;
 use App\Integrations\Images\Rules\ImageRule;

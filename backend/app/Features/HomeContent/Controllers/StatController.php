@@ -6,13 +6,12 @@ use App\Features\HomeContent\DTOs\Stats\UpdateStatsData;
 use App\Features\HomeContent\Requests\Stats\UpdateStatsRequest;
 use App\Features\HomeContent\Resources\Stats\StatResource;
 use App\Features\HomeContent\Services\StatService;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
  * Admin: the four predefined stats.
  */
-class StatController extends Controller
+class StatController
 {
     public function __construct(
         private readonly StatService $statService,

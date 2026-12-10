@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Features\Inquiries\Requests\Inquiries;
+namespace App\Features\Inquiries\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -12,7 +12,8 @@ class IndexInquiryRequest extends FormRequest
     }
 
     /**
-     * Optional ?is_read=true|false (the unread badge uses ?is_read=false and meta.total) and ?page=N.
+     * Optional ?is_read=true|false (the unread badge uses ?is_read=false and meta.total), ?name=part of a
+     * customer's name, and ?page=N.
      *
      * @return array<string, mixed>
      */
@@ -20,6 +21,7 @@ class IndexInquiryRequest extends FormRequest
     {
         return [
             'is_read' => ['sometimes', 'in:true,false,1,0'],
+            'name' => ['sometimes', 'nullable', 'string', 'max:100'],
             'page' => ['sometimes', 'integer', 'min:1'],
         ];
     }
@@ -30,5 +32,15 @@ class IndexInquiryRequest extends FormRequest
     public function isReadFilter(): ?bool
     {
         return $this->has('is_read') ? $this->boolean('is_read') : null;
+    }
+
+    /**
+     * Null (or empty) when the list is not searched by name.
+     */
+    public function nameFilter(): ?string
+    {
+        $name = $this->validated('name');
+
+        return $name === null || $name === '' ? null : $name;
     }
 }

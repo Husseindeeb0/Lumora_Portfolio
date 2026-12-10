@@ -23,9 +23,8 @@ class GalleryTest extends TestCase
     {
         parent::setUp();
 
-        // SpaServices has no endpoints yet, so services are created directly.
-        $this->facial = SpaService::create(['name' => 'Facial', 'short_description' => 'Glow']);
-        $this->massage = SpaService::create(['name' => 'Massage', 'short_description' => 'Relax']);
+        $this->facial = SpaService::create(['name' => 'Facial', 'short_description' => 'Glow', 'main_image_path' => '/m.webp', 'main_image_file_id' => 'm', 'side_image_path' => '/s.webp', 'side_image_file_id' => 's']);
+        $this->massage = SpaService::create(['name' => 'Massage', 'short_description' => 'Relax', 'main_image_path' => '/m.webp', 'main_image_file_id' => 'm', 'side_image_path' => '/s.webp', 'side_image_file_id' => 's']);
     }
 
     private function asAdmin(): self
@@ -55,8 +54,9 @@ class GalleryTest extends TestCase
 
     public function test_guests_cannot_manage_gallery_images(): void
     {
-        $this->getJson('/api/gallery-images')->assertUnauthorized();
         $this->postJson('/api/gallery-images', [])->assertUnauthorized();
+        $this->patchJson('/api/gallery-images/1', [])->assertUnauthorized();
+        $this->deleteJson('/api/gallery-images/1')->assertUnauthorized();
     }
 
     public function test_add_images_newest_first_with_their_service(): void
@@ -135,16 +135,16 @@ class GalleryTest extends TestCase
 
     public function test_the_public_gallery_is_cached_and_an_admin_change_clears_it(): void
     {
-        $this->getJson('/api/gallery')->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson('/api/gallery-images')->assertOk()->assertJsonCount(0, 'data');
 
         // Added behind the API's back: the cached page does not see it.
         GalleryImage::create(['spa_service_id' => $this->facial->spa_service_id, 'image_path' => '/lumora-images/gallery/a.webp', 'image_file_id' => 'a']);
-        $this->getJson('/api/gallery')->assertJsonCount(0, 'data');
+        $this->getJson('/api/gallery-images')->assertJsonCount(0, 'data');
 
         $this->asAdmin();
         $this->addImage($this->massage);
 
-        $this->getJson('/api/gallery')
+        $this->getJson('/api/gallery-images')
             ->assertJsonCount(2, 'data')
             ->assertJsonPath('data.0.spa_service.name', 'Massage')
             ->assertJsonPath('data.1.image_url', FakeImageStorage::URL.'/lumora-images/gallery/a.webp');

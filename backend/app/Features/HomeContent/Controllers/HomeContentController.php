@@ -6,12 +6,11 @@ use App\Features\HomeContent\DTOs\HomeContent\UpdateHomeContentData;
 use App\Features\HomeContent\Requests\HomeContent\UpdateHomeContentRequest;
 use App\Features\HomeContent\Resources\HomeContent\HomeContentResource;
 use App\Features\HomeContent\Services\HomeContentService;
-use App\Http\Controllers\Controller;
 
 /**
  * Admin: the single home_contents row.
  */
-class HomeContentController extends Controller
+class HomeContentController
 {
     public function __construct(
         private readonly HomeContentService $homeContentService,

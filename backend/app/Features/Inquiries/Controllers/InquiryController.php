@@ -2,14 +2,13 @@
 
 namespace App\Features\Inquiries\Controllers;
 
-use App\Features\Inquiries\DTOs\Inquiries\CreateInquiryData;
+use App\Features\Inquiries\DTOs\CreateInquiryData;
 use App\Features\Inquiries\Models\Inquiry;
-use App\Features\Inquiries\Requests\Inquiries\IndexInquiryRequest;
-use App\Features\Inquiries\Requests\Inquiries\StoreInquiryRequest;
-use App\Features\Inquiries\Requests\Inquiries\UpdateInquiryRequest;
-use App\Features\Inquiries\Resources\Inquiries\InquiryResource;
+use App\Features\Inquiries\Requests\IndexInquiryRequest;
+use App\Features\Inquiries\Requests\StoreInquiryRequest;
+use App\Features\Inquiries\Requests\UpdateInquiryRequest;
+use App\Features\Inquiries\Resources\InquiryResource;
 use App\Features\Inquiries\Services\InquiryService;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -17,7 +16,7 @@ use Illuminate\Http\Response;
 /**
  * Public: send a message (store). Admin: list, read, mark read/unread, delete.
  */
-class InquiryController extends Controller
+class InquiryController
 {
     public function __construct(
         private readonly InquiryService $inquiryService,
@@ -28,7 +27,7 @@ class InquiryController extends Controller
      */
     public function index(IndexInquiryRequest $request): AnonymousResourceCollection
     {
-        return InquiryResource::collection($this->inquiryService->getInquiries($request->isReadFilter()));
+        return InquiryResource::collection($this->inquiryService->getInquiries($request->isReadFilter(), $request->nameFilter()));
     }
 
     /**

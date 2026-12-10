@@ -10,10 +10,10 @@ return new class extends Migration
     {
         Schema::create('team_members', function (Blueprint $table) {
             $table->id('team_member_id');
-            $table->string('name');
-            $table->string('role');
-            $table->string('image_path')->nullable();
-            $table->string('image_file_id')->nullable();
+            $table->string('name', 100);
+            $table->string('role', 100);
+            $table->string('image_path');
+            $table->string('image_file_id');
             $table->timestamps();
         });
     }

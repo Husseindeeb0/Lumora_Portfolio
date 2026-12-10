@@ -3,13 +3,12 @@
 namespace App\Features\HomeContent\Controllers;
 
 use App\Features\HomeContent\Services\HomePageService;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 
 /**
  * Public: the whole homepage in one request.
  */
-class HomeController extends Controller
+class HomeController
 {
     public function __construct(
         private readonly HomePageService $homePageService,

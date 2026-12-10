@@ -3,13 +3,12 @@
 namespace App\Features\BusinessInfo\Controllers;
 
 use App\Features\BusinessInfo\Services\BusinessInfoService;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 
 /**
  * Public: all business info (phones, emails, locations, social links, working hours) in one request.
  */
-class BusinessInfoController extends Controller
+class BusinessInfoController
 {
     public function __construct(
         private readonly BusinessInfoService $businessInfoService,

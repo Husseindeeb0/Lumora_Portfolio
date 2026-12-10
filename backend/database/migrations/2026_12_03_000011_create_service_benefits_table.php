@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id('service_benefit_id');
             $table->foreignId('spa_service_id')->constrained('spa_services', 'spa_service_id')->cascadeOnDelete();
             $table->string('text');
+            $table->unsignedInteger('sort_order')->default(0)->index();
             $table->timestamps();
         });
     }

@@ -5,7 +5,7 @@ It copies the existing features, data, colors and animations. The UI may be impr
 removed or redesigned without the user's approval. Never change anything on the live site or its admin.
 
 - `backend/`: Laravel 13, Sanctum (cookie/SPA auth), Eloquent, MySQL locally (tests use in-memory SQLite).
-- `frontend/`: React 19 + Vite, JavaScript, Tailwind CSS v4, React Router, RTK Query, lucide-react.
+- `frontend/`: React 19 + Vite, **TypeScript only** (`.ts`/`.tsx`, strict), Tailwind CSS v4, React Router, RTK Query, lucide-react.
 
 The user is an intern who knows .NET well and is new to Laravel. Explain Laravel ideas by comparing
 them to .NET when that helps.
@@ -30,10 +30,17 @@ them to .NET when that helps.
 - Feature-based: `backend/app/Features/<Feature>/` with `Controllers`, `DTOs`, `Enums`, `Models`,
   `Requests`, `Resources`, `Services` and `routes.php`. Add a folder only when it has a real job;
   small features do not need every layer (no Service or DTO for simple reads).
-- Inside a feature, `Requests/`, `DTOs/` and `Resources/` have one subfolder per model (e.g.
-  `Requests/Sliders/StoreSliderRequest.php`). Controllers and Services stay flat. One controller and one
+- Inside a feature with **several models**, `Requests/`, `DTOs/` and `Resources/` have one subfolder per
+  model (e.g. `Requests/Sliders/StoreSliderRequest.php`). A feature with **one model** keeps its files
+  directly in those folders (e.g. `Inquiries/Requests/StoreInquiryRequest.php`). Controllers and Services
+  are always flat. No `.gitkeep` files. One controller and one
   service per table; a feature can have several.
 - Flow: Request (validation) → DTO (typed input) → Service (business logic) → Model → Resource (JSON).
+- Public read endpoints live in the table's own controller (`index`/`show`), not in a separate
+  controller. A separate public controller is only for a page that combines several tables (`/home`,
+  `/business-info`).
+- Controllers have no base class (Laravel's empty `App\Http\Controllers\Controller` was removed; the user's
+  decision), so there is no `app/Http` folder.
 - Naming: controllers keep Laravel's resource names (`index`, `store`, `show`, `update`, `destroy`) so
   every feature looks the same; the only extra name is `reorder`.
 - Ordering pattern: lists the admin orders have `sort_order` (new rows go to the end) and
@@ -84,14 +91,19 @@ them to .NET when that helps.
   `config/rate_limits.php` (from `.env`). Counters live in the cache.
 - Every number that may change (limits, sizes, counts, timeouts) goes in `.env` through a config file.
 - PHP settings (`C:\php\php.ini` locally, the server's php.ini in production): `upload_max_filesize = 10M`,
-  `post_max_size = 25M` (above our 5 MB rule so Laravel can answer with a clear message),
+  `post_max_size = 25M` (above our 1 MB rule so Laravel can answer with a clear message),
   `memory_limit = 256M`, `extension=gd`, `extension=exif`, and `curl.cainfo` / `openssl.cafile` pointing
   to a CA bundle (`C:/php/extras/ssl/cacert.pem`) so HTTPS calls work.
 - Laravel Boost is installed (dev only): guidelines in `backend/CLAUDE.md`, MCP server in the root `.mcp.json`.
-- **Edit endpoints use PATCH** (the user's rule): only the fields sent change (`sometimes` rules, a DTO
-  with null = "not sent"). `PUT` is only for replacing a whole list, like `PUT /<resource>/order`.
-  Some older edit endpoints still use PUT (Admins, sliders, work steps, stats, extra services,
-  BusinessInfo) until the user decides to convert them.
+- **Edit endpoints use PATCH** (the user's rule): only the fields sent change. **Always the "sent keys"
+  style**, never "null = not sent": required fields are `sometimes|required`, optional fields are
+  `sometimes|nullable` (sent as null = clear it). The `Update<Model>Data` DTO has `array $fields`
+  (`validated()` minus image fields, so only keys that were sent) and `array $images` (only files that were
+  sent); the service does `$model->fill($data->fields)`. Not sent = untouched, value = updated, null = cleared.
+  With files, the frontend sends `""` for a cleared field (Laravel's `ConvertEmptyStringsToNull` makes it null). `PUT` is only for replacing a whole list, like `PUT /<resource>/order` (it sends only `{ "ids" }`, never
+  the rows' data, and replaces the whole order, so PUT is the right verb).
+  Sliders, work steps, stats and extra services keep PUT (small, user's decision). BusinessInfo still uses
+  PUT until the user decides.
 - File uploads on update are sent as POST with `_method=PATCH` (PHP reads files only on POST). Images
   are fields of their normal update endpoint, not separate endpoints.
 - Pagination: every page size lives in `config/pagination.php` (from `.env`, e.g.
@@ -107,8 +119,49 @@ them to .NET when that helps.
   `Retry-After`.
 - `.env` holds only settings the project uses; settings read in code go through a config file
   (never `env()` outside `config/`).
-- Features may use another feature's model directly. Gallery and Inquiries depend on SpaServices,
-  never the reverse. No repository layer: Eloquent is enough.
+- Features may use another feature's model directly. Gallery and Inquiries depend on SpaServices; the only
+  reverse use is SpaServices counting gallery images before a delete and clearing the gallery cache. No repository layer: Eloquent is enough.
+
+## Frontend architecture
+
+Everything is under `frontend/src/`. Folders, not single files; folder names are PascalCase, files camelCase.
+- `pages/<Page>/index.tsx` for the public pages (Home, Collection, Services, ServiceDetails, Gallery,
+  Contact) and `pages/Dashboard/<Page>/index.tsx` for the dashboard (Login, Testimonials, PageBanners,
+  BusinessInfo, Collection, Services, Gallery, Team, Inquiries, Admins). Dashboard page
+  names follow the backend features (Inquiries, not "Contacts"; Admins, not "Users").
+- `components/<Page>Components/` holds one page's sections and forms (e.g. `HomeComponents/`);
+  `components/DashboardComponents/<Page>Components/` the same for the dashboard; `components/Shared/` holds
+  what the whole site shares (header, footer, pagination, ...).
+- `clients/<controller>Api.ts`: **one file per backend controller** (not per feature), camelCase, with only
+  that controller's endpoints (`sliderApi.ts`, `spaServiceApi.ts`, `serviceBenefitApi.ts`, ...).
+- `store/index.ts`: the Redux store and the base RTK Query API. Related data refreshes itself through
+  `providesTags` / `invalidatesTags`, never by refetching by hand.
+- `types/<name>Types.ts` and `validators/<name>Validator.ts`: one file per API, mirroring the backend's
+  Resources/DTOs and Form Requests (`sharedTypes.ts`, `sharedValidator.ts` for what they share).
+- `toFormData(fields, 'PATCH')` (in the store) builds file uploads: undefined = not sent, null = sent as `""`
+  (cleared). Edit forms send only the fields that changed (sent-keys style). `getErrorMessage(error)` gives
+  Laravel's first validation error or message.
+
+### Dashboard (implemented: all pages; the public site is not built yet)
+
+- Copies the live dashboard's look (colors, fonts, texts, animations) with lucide icons; tables scroll
+  inside their card instead of overflowing. Routes: `/dashboard/login`, `/dashboard` (Testimonials is the
+  home: welcome text, 4 counters, testimonials table, guide), `/dashboard/page-banners`, `/info`,
+  `/collection`, `/services`, `/gallery`, `/team`, `/inquiries` ("Contacts"), `/admins` ("Users").
+- `components/DashboardComponents/Shared/`: `DashboardLayout` (checks `GET /auth/me`, sidebar + navbar,
+  passes the admin through `<Outlet context>`), `Sidebar` (unread inquiries badge), `Navbar`,
+  `ProfileModal`, `PageHeader`, `InputGroup`, `ImageFileInput`, `ReorderButtons` (up/down arrows),
+  `TextFormModal`. `components/Shared/`: `Modal`, `AlertDialog` (in-house SweetAlert2 look-alike:
+  `showAlert`, `confirmDelete`, `showSuccess`, `showError`; no extra package), `Pagination`.
+- The Info page (`pages/Dashboard/BusinessInfo`) shows the HomeContent and BusinessInfo features in five
+  tabs (Whom we are, Contact, Details, Desktop Sliders, Mobile Sliders; `?tab=` in the URL). The extra
+  services background image is a card in the Details tab (no separate page). The services section title is
+  on the Services page.
+- The live site's edit pages (product, service) are edit windows (modals) here. Form windows mount their
+  form only while open, so it starts from the current values (no reset effects).
+- No counting endpoint: counters use list lengths and paginated `meta.total`.
+- Gallery uploads several images as one request each; bulk delete deletes one by one.
+- lucide-react has no brand logos, so social platforms show as named pills.
 
 ## Features
 
@@ -118,13 +171,13 @@ them to .NET when that helps.
 | Admins | `admins` (model `Admin`, also the auth model). List, add, edit, delete. Editing your own profile uses the same edit endpoint |
 | HomeContent (implemented, tests in `tests/Feature/HomeContent`) | Public `GET /home` (one cached response for the whole page). Admin: one `PATCH /home-content` for all its texts and both images (only sent fields change; no separate image endpoints), and separate CRUD per table. `StatKey` enum. `home_contents` (one row: about_text, about_image, mission, vision, services_section_title, extra_services_background), `sliders` (type desktop/mobile), `work_steps` (3 predefined), `stats` (4 predefined, by `key`), `extra_services` |
 | BusinessInfo (implemented, tests in `tests/Feature/BusinessInfo`) | Public `GET /business-info` (cached like `/home`: phones, emails, locations, social links, working hours). Admin: CRUD per table + `PUT /<table>/order`. `phones` (exactly one `is_primary` while phones exist: the first is primary, marking another moves it, deleting the primary passes it to the first remaining; unmarking the primary is a 409), `contact_details` (type email/location; email values must be valid emails), `social_links` (`SocialPlatform` enum, each platform once, http/https URLs), `working_hours` (`Weekday` enum, day 1 = Monday ... 7 = Sunday, each day once, `HH:MM`, closes after opens; a missing day is closed). No seeder: the user wants it empty for now |
-| SpaServices | `spa_services` (short and long description, main and side image), `service_benefits` |
-| Gallery (implemented, tests in `tests/Feature/Gallery`) | Public `GET /gallery` (all images with their service, newest first, no pagination, cached by `GalleryPageService`; SpaServices must clear it when a service name changes). Admin `/gallery-images`: list, add (one image, Standard profile, folder `gallery`), PATCH (service and/or image), delete. No ordering. `gallery_images` (each linked to a service) |
-| Collection | `products` (price optional; none shows "Price on Request") |
-| Testimonials | `testimonials` (rating 1-5, status pending/approved/rejected, starts pending) |
-| Inquiries (implemented, tests in `tests/Feature/Inquiries`) | Public `POST /inquiries` (`throttle:inquiries`: `INQUIRIES_MAX_PER_HOUR` per IP; honeypot field `website`: a bot gets the same 201 but nothing is saved; the answer never echoes the inquiry). Admin: paginated list newest first with `?is_read=true\|false`, show (does not mark read), PATCH `is_read`, delete. `inquiries` (name, email, country_code, phone, optional service, message, is_read). No emails to admins for now |
-| PageBanners | `page_banners` (4 predefined pages by `key`; only the image is editable) |
-| Team | `team_members` |
+| SpaServices (implemented, tests in `tests/Feature/SpaServices`) | `SpaServiceController`: public `GET /spa-services` (short list: name, short description, main image, in order) and `GET /spa-services/{id}` (details + benefits); admin add (both images required, Standard, folder `spa-services`), PATCH, `PUT /spa-services/order`, delete (409 while gallery images use it; benefits cascade; inquiries keep a null service; both images queued for deletion). A new name clears the gallery cache. `ServiceBenefitController`: `/spa-services/{spaService}/benefits` list/add/PATCH/delete + `PUT .../order`, with `scopeBindings()` (another service's benefit is 404, prevents IDOR). No pagination, no cache. `spa_services` (name unique, max 100), `service_benefits` |
+| Gallery (implemented, tests in `tests/Feature/Gallery`) | One `GalleryImageController`. Public `GET /gallery-images` (all images with their service, newest first, no pagination, cached in `GalleryImageService`; SpaServices calls its `clearCache()` when a service name changes). Admin `/gallery-images`: add (one image, Standard profile, folder `gallery`), PATCH (service and/or image), delete. No ordering. `gallery_images` (each linked to a service) |
+| Collection (implemented, tests in `tests/Feature/Collection`) | One `ProductController`. Public `GET /products` (all, in order, no pagination, no cache). Admin: add (name max 100, description max 1000, optional price 0-99999999.99 with 2 decimals, image required; Standard, folder `collection`), PATCH (null price = "Price on Request"), `PUT /products/order`, delete (image queued for deletion). `products` |
+| Testimonials (implemented, tests in `tests/Feature/Testimonials`) | Public `POST /testimonials`: anyone (admins too, no exception), always starts `pending`, optional photo (Standard, folder `testimonials`), `throttle:testimonials` (`TESTIMONIALS_MAX_PER_HOUR` per IP), honeypot `website`, never echoed back. Approved ones are **not shown on the public site** (the live site shows none); they are for the dashboard only. Admin: paginated list newest first (`PAGINATION_TESTIMONIALS_PER_PAGE`, 10) with `?status=`, show, PATCH `status` only (the visitor's words never change), delete. `testimonials` (rating 1-5) |
+| Inquiries (implemented, tests in `tests/Feature/Inquiries`) | Public `POST /inquiries` (`throttle:inquiries`: `INQUIRIES_MAX_PER_HOUR` per IP; honeypot field `website`: a bot gets the same 201 but nothing is saved; the answer never echoes the inquiry). Admin: paginated list newest first (`PAGINATION_INQUIRIES_PER_PAGE`, 10) with `?is_read=true\|false` and `?name=` (contains), show (does not mark read), PATCH `is_read`, delete. `inquiries` (name, email, country_code, phone, optional service, message, is_read). No emails to admins for now |
+| PageBanners (implemented, tests in `tests/Feature/PageBanners`) | `PageBannerKey` enum (gallery, contact, services, collection; titles in the enum, rows from the seeder). Public `GET /page-banners` (all 4, `image_url` null until uploaded, no cache). Admin `PATCH /page-banners/{key}` (image only, FullWidth, folder `page-banners`). `page_banners` |
+| Team (implemented, tests in `tests/Feature/Team`) | Public `GET /team-members` (all, in the order added; no pagination, no reordering, no cache). Admin: add (name, role, photo all required; Standard, folder `team`), PATCH, delete. `team_members` |
 
 The admin dashboard home is not a feature: its counts come from each feature's list endpoints.
 
@@ -142,11 +195,11 @@ The admin dashboard home is not a feature: its counts come from each feature's l
   `SANCTUM_STATEFUL_DOMAINS` gets 403. Tests: `tests/Feature/Auth/AuthTest.php`.
 - The frontend must call `GET /sanctum/csrf-cookie` first, send requests with credentials, and send the
   `XSRF-TOKEN` cookie back as the `X-XSRF-TOKEN` header. `FRONTEND_URL` sets the allowed CORS origin.
-- Admins (implemented, `tests/Feature/Admins/AdminsTest.php`): `apiResource('admins')` behind auth.
+- Admins (implemented, `tests/Feature/Admins/AdminsTest.php`): explicit routes behind auth, edit is PATCH.
   Emails are saved in lowercase by a mutator in the `Admin` model; `LoginData` lowercases the login email
   (Laravel's `TrimStrings` middleware already trims input; MySQL compares emails case-insensitively). Password rule is
-  `Password::defaults()` (min 8, letters and numbers) in `AppServiceProvider`. An empty password on update
-  keeps the old one. A new password rotates the remember token and deletes that admin's other sessions.
+  `Password::defaults()` (min 8, letters and numbers) in `AppServiceProvider`. Not sending a password on update
+  keeps the old one (a null password is a 422). A new password rotates the remember token and deletes that admin's other sessions.
   Deleting: not yourself and never the last admin (`abort(409)`); a deleted admin's sessions are removed.
 - `Admin` has no `HasApiTokens` (no bearer tokens). The `personal_access_tokens` table stays because
   Sanctum's guard looks there when a request sends a bearer header; it then answers 401.
@@ -164,8 +217,7 @@ The admin dashboard home is not a feature: its counts come from each feature's l
 - Seeders create predefined rows with `firstOrCreate`, so running them again changes nothing.
 - Slider limit: at most `HOME_MAX_SLIDERS_PER_TYPE` (10) per type (`config/home_content.php`), `abort(409)`.
 - `sort_order` + reorder endpoint (decided): sliders, phones, contact details and social links have them.
-  Still to add when those features are built: services, benefits, extra services, products, team
-  members. Gallery images have no ordering (user's decision).
+  Services, benefits (per service) and products have them too. Extra services do not (yet). Gallery images, team members and testimonials have no ordering (user's decision).
 
 ## Checklist from the user's mentor
 

@@ -17,6 +17,7 @@
 | in all features together.
 | inquiries.max_per_hour: contact form messages one IP address may send per
 | hour (the public form is spammed on the live site).
+| testimonials.max_per_hour: testimonials one IP address may send per hour.
 |
 */
 
@@ -34,6 +35,10 @@ return [
 
     'inquiries' => [
         'max_per_hour' => (int) env('INQUIRIES_MAX_PER_HOUR', 5),
+    ],
+
+    'testimonials' => [
+        'max_per_hour' => (int) env('TESTIMONIALS_MAX_PER_HOUR', 5),
     ],
 
 ];

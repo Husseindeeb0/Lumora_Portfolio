@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Features\Inquiries\DTOs\Inquiries;
+namespace App\Features\Inquiries\DTOs;
 
-use App\Features\Inquiries\Requests\Inquiries\StoreInquiryRequest;
+use App\Features\Inquiries\Requests\StoreInquiryRequest;
 
 final readonly class CreateInquiryData
 {

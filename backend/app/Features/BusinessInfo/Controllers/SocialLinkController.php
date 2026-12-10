@@ -9,7 +9,6 @@ use App\Features\BusinessInfo\Requests\SocialLinks\StoreSocialLinkRequest;
 use App\Features\BusinessInfo\Requests\SocialLinks\UpdateSocialLinkRequest;
 use App\Features\BusinessInfo\Resources\SocialLinks\SocialLinkResource;
 use App\Features\BusinessInfo\Services\SocialLinkService;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -17,7 +16,7 @@ use Illuminate\Http\Response;
 /**
  * Admin: social media links.
  */
-class SocialLinkController extends Controller
+class SocialLinkController
 {
     public function __construct(
         private readonly SocialLinkService $socialLinkService,

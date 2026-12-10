@@ -9,6 +9,6 @@ Route::middleware('auth:sanctum')->prefix('admins')->group(function () {
     Route::get('/', [AdminController::class, 'index']);
     Route::post('/', [AdminController::class, 'store']);
     Route::get('{admin}', [AdminController::class, 'show']);
-    Route::put('{admin}', [AdminController::class, 'update']);
+    Route::patch('{admin}', [AdminController::class, 'update']);
     Route::delete('{admin}', [AdminController::class, 'destroy']);
 });

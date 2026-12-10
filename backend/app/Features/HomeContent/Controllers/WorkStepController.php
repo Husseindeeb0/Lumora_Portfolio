@@ -7,13 +7,12 @@ use App\Features\HomeContent\Models\WorkStep;
 use App\Features\HomeContent\Requests\WorkSteps\UpdateWorkStepRequest;
 use App\Features\HomeContent\Resources\WorkSteps\WorkStepResource;
 use App\Features\HomeContent\Services\WorkStepService;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
  * Admin: the three predefined work steps (edit only).
  */
-class WorkStepController extends Controller
+class WorkStepController
 {
     public function __construct(
         private readonly WorkStepService $workStepService,

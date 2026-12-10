@@ -15,6 +15,8 @@ class UpdateAdminRequest extends FormRequest
     }
 
     /**
+     * PATCH: only the fields sent change. Not sending a password keeps the current one.
+     *
      * @return array<string, mixed>
      */
     public function rules(): array
@@ -23,11 +25,10 @@ class UpdateAdminRequest extends FormRequest
         $admin = $this->route('admin');
 
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
             // The admin being edited may keep their own email.
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('admins', 'email')->ignoreModel($admin)],
-            // Empty means "keep the current password".
-            'password' => ['nullable', 'string', Password::defaults()],
+            'email' => ['sometimes', 'required', 'string', 'email', 'max:255', Rule::unique('admins', 'email')->ignoreModel($admin)],
+            'password' => ['sometimes', 'required', 'string', Password::defaults()],
         ];
     }
 }
