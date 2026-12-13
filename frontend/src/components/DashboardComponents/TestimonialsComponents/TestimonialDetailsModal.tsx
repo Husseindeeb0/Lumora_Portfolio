@@ -37,6 +37,7 @@ export default function TestimonialDetailsModal({ testimonial, onClose, onChange
       {testimonial && (
         <div className="flex items-start gap-3.5">
           <img
+            loading="lazy"
             src={testimonial.image_url ?? '/images/default-avatar.jpg'}
             alt=""
             className="size-20 shrink-0 rounded-full border-2 border-[#f8bbd0] object-cover"

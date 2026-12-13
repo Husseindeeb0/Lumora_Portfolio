@@ -114,7 +114,7 @@ export default function SlidersTab({ type }: { type: SliderType }) {
             key={slider.slider_id}
             className="relative mx-auto aspect-square w-full max-w-45 overflow-hidden rounded-[14px] shadow-[0_14px_34px_rgba(28,18,60,0.06)] transition duration-200 hover:-translate-y-1.5"
           >
-            <img src={slider.image_url} alt={`Slider ${index + 1}`} className="size-full rounded-[14px] object-cover" />
+            <img loading="lazy" src={slider.image_url} alt={`Slider ${index + 1}`} className="size-full rounded-[14px] object-cover" />
             <div className="absolute top-2 right-2 flex gap-1.5">
               <button
                 type="button"
@@ -167,7 +167,7 @@ export default function SlidersTab({ type }: { type: SliderType }) {
           <label className="form-label font-semibold">Image</label>
           <ImageFileInput key={String(addOpen)} onChange={setFile} />
           <small className="text-[#6c757d]">
-            {isMobile ? 'A tall (portrait) image for phones.' : 'A wide (landscape) image; it covers the full width of the screen.'}
+            {isMobile ? 'Recommended size: 1080 × 1920 px (tall, for phones).' : 'Recommended size: 1920 × 1080 px (wide); it covers the full width of the screen.'}
           </small>
           {error && <div className="form-error">{error}</div>}
           <button type="submit" className="btn btn-primary mt-3 w-full" disabled={isCreating}>

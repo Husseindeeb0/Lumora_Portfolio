@@ -60,13 +60,13 @@ function AboutForm({ homeContent, onClose }: Omit<AboutFormModalProps, 'open'>) 
       {homeContent.about_image_url && (
         <div className="mt-3">
           <div className="form-label">Current Image</div>
-          <img src={homeContent.about_image_url} alt="" className="max-h-37.5 rounded-[10px] object-cover" />
+          <img loading="lazy" src={homeContent.about_image_url} alt="" className="max-h-37.5 rounded-[10px] object-cover" />
         </div>
       )}
       <div className="mt-3">
         <label className="form-label font-semibold">Replace Image</label>
         <ImageFileInput onChange={setImage} />
-        <small className="text-[#6c757d]">Leave empty to keep current image. Max size: 1MB</small>
+        <small className="text-[#6c757d]">Recommended size: 1200 × 800 px. Leave empty to keep current image.</small>
         {errors.image && <div className="form-error">{errors.image}</div>}
       </div>
 

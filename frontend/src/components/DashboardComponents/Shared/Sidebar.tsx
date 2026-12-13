@@ -20,7 +20,7 @@ const LINKS: SidebarLink[] = [
   { to: '/dashboard/gallery', label: 'Gallery', icon: Keyboard },
   { to: '/dashboard/team', label: 'Team', icon: Table },
   { to: '/dashboard/inquiries', label: 'Contacts', icon: ChartBar, showUnread: true },
-  { to: '/dashboard/admins', label: 'Users', icon: User },
+  { to: '/dashboard/admins', label: 'Admins', icon: User },
 ]
 
 interface SidebarProps {

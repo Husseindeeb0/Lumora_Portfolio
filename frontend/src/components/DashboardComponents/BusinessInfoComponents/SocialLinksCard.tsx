@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { Check, Globe, Trash } from 'lucide-react'
+import { Check, Trash } from 'lucide-react'
 import Modal from '../../Shared/Modal'
+import SocialIcon from '../../Shared/SocialIcon'
 import { confirmDelete, showError, showSuccess } from '../../Shared/AlertDialog'
 import ReorderButtons from '../Shared/ReorderButtons'
 import {
@@ -11,14 +12,9 @@ import {
   useUpdateSocialLinkMutation,
 } from '../../../clients/socialLinkApi'
 import { getErrorMessage } from '../../../store'
-import { SOCIAL_PLATFORMS, type SocialLink, type SocialPlatform } from '../../../types/socialLinkTypes'
+import { PLATFORM_NAMES, SOCIAL_PLATFORMS, type SocialLink, type SocialPlatform } from '../../../types/socialLinkTypes'
 import { validateSocialLinkUrl } from '../../../validators/socialLinkValidator'
 import CardActions from './CardActions'
-
-/** "instagram" → "Instagram", "x" → "X". lucide-react has no brand logos, so platforms show as named pills. */
-function platformName(platform: SocialPlatform): string {
-  return platform.charAt(0).toUpperCase() + platform.slice(1)
-}
 
 function PlatformSelect({ value, used, onChange }: { value: SocialPlatform; used: SocialPlatform[]; onChange: (platform: SocialPlatform) => void }) {
   return (
@@ -26,7 +22,7 @@ function PlatformSelect({ value, used, onChange }: { value: SocialPlatform; used
       {SOCIAL_PLATFORMS.map((platform) => (
         // Each platform can be added once.
         <option key={platform} value={platform} disabled={platform !== value && used.includes(platform)}>
-          {platformName(platform)}
+          {PLATFORM_NAMES[platform]}
         </option>
       ))}
     </select>
@@ -125,7 +121,7 @@ export default function SocialLinksCard() {
   }
 
   const handleDelete = async (link: SocialLink) => {
-    if (!(await confirmDelete(`The ${platformName(link.platform)} link will be deleted.`))) {
+    if (!(await confirmDelete(`The ${PLATFORM_NAMES[link.platform]} link will be deleted.`))) {
       return
     }
     try {
@@ -158,7 +154,7 @@ export default function SocialLinksCard() {
             title={link.url}
             className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-sm font-semibold text-[#8b3dd8] shadow-[0_4px_10px_rgba(161,92,250,0.12)] transition hover:-translate-y-[3px]"
           >
-            <Globe size={15} /> {platformName(link.platform)}
+            <SocialIcon platform={link.platform} size={15} /> {PLATFORM_NAMES[link.platform]}
           </a>
         ))}
       </div>

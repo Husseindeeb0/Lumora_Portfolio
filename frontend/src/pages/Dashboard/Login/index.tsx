@@ -5,6 +5,7 @@ import { getErrorMessage } from '../../../store'
 import type { LoginRequest } from '../../../types/authTypes'
 import { validateLogin } from '../../../validators/authValidator'
 import { hasErrors, type FormErrors } from '../../../validators/sharedValidator'
+import { motion } from 'motion/react'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -43,11 +44,13 @@ export default function Login() {
     <div className="flex min-h-screen items-center justify-center bg-[#f5eaea] p-4 font-login">
       <div className="flex w-full max-w-225 flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_10px_30px_rgba(0,0,0,0.08)] md:flex-row">
         <div className="flex items-center justify-center bg-[#f1d0d0] p-10 md:w-1/2">
-          <img src="/images/lumora-logo-black.png" alt="Lumora" className="animate-sway w-[70%] max-w-75" />
+          <motion.img src="/images/lumora-logo-black.png" alt="Lumora" animate={{ rotate: [0, 2, 0] }} transition={{ duration: 5, ease: 'easeInOut', repeat: Infinity }} className="w-[70%] max-w-75" />
         </div>
 
         <div className="flex flex-col justify-center p-8 md:w-1/2 md:p-12">
-          <h1 className="animate-sway mb-1 text-center font-script text-[2.8rem] text-[#de968d]">Welcome!</h1>
+          <motion.h1 animate={{ rotate: [0, 2, 0] }} transition={{ duration: 5, ease: 'easeInOut', repeat: Infinity }} className="mb-1 text-center font-script text-[2.8rem] text-[#de968d]">
+            Welcome!
+          </motion.h1>
           <p className="mb-6 text-center text-[#888]">Sign in to continue</p>
 
           <form onSubmit={handleSubmit} noValidate>

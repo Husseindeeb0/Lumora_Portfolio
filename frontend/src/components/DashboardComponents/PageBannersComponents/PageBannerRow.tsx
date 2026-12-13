@@ -36,7 +36,7 @@ export default function PageBannerRow({ banner }: { banner: PageBanner }) {
       <td className="font-bold">{banner.title}</td>
       <td>
         {banner.image_url ? (
-          <img src={banner.image_url} alt={banner.title} className="h-27.5 w-55 rounded-lg object-cover" />
+          <img loading="lazy" src={banner.image_url} alt={banner.title} className="h-27.5 w-55 rounded-lg object-cover" />
         ) : (
           <div className="flex h-27.5 w-55 flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-[#e3c6d8] text-sm text-[#999]">
             <ImageOff size={22} /> No banner yet
@@ -46,6 +46,7 @@ export default function PageBannerRow({ banner }: { banner: PageBanner }) {
       <td>
         <div className="flex flex-col gap-2">
           <ImageFileInput key={inputKey} onChange={setFile} />
+          <small className="-mt-1 text-[#6c757d]">Recommended size: 1920 × 600 px (a wide strip).</small>
           {error && <div className="form-error mt-0!">{error}</div>}
           <button type="button" className="btn btn-primary self-start" onClick={handleUpload} disabled={isLoading}>
             <Upload size={16} /> {isLoading ? 'Uploading...' : 'Update Banner'}

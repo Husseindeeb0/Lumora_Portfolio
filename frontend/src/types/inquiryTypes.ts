@@ -23,3 +23,15 @@ export interface UpdateInquiryRequest {
   inquiry_id: number
   is_read: boolean
 }
+
+/** POST /inquiries (StoreInquiryRequest), the public contact form. */
+export interface CreateInquiryRequest {
+  name: string
+  email: string
+  country_code: string
+  phone: string
+  spa_service_id: number | null
+  message: string
+  /** Honeypot: hidden from people, so only bots fill it (the backend then saves nothing). */
+  website: string
+}

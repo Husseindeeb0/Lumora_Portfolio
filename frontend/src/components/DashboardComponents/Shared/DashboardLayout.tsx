@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { Navigate, Outlet } from 'react-router-dom'
 import { LoaderCircle } from 'lucide-react'
 import { useGetMeQuery } from '../../../clients/authApi'
+import PageLoader from '../../Shared/PageLoader'
 import Navbar from './Navbar'
 import Sidebar from './Sidebar'
 
@@ -42,7 +43,9 @@ export default function DashboardLayout() {
       )}
       <Navbar admin={admin} sidebarOpen={sidebarOpen} onToggleSidebar={() => setSidebarOpen((open) => !open)} />
       <main className={`min-h-screen px-4 pt-22.5 pb-8 transition-all duration-500 ${sidebarOpen ? 'lg:ml-57.5' : 'ml-0'}`}>
-        <Outlet context={admin} />
+        <Suspense fallback={<PageLoader className="text-lumora-pink" />}>
+          <Outlet context={admin} />
+        </Suspense>
       </main>
     </div>
   )

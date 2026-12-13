@@ -37,6 +37,7 @@ export default function SpaServicesTable({
                 <th>Name</th>
                 <th>Description</th>
                 <th>Main Image</th>
+                <th>Side Image</th>
                 <th className="w-27.5">Actions</th>
                 <th className="w-27.5 text-center!">Details</th>
               </tr>
@@ -44,14 +45,14 @@ export default function SpaServicesTable({
             <tbody>
               {isLoading && (
                 <tr>
-                  <td colSpan={6} className="text-center! text-[#888]">
+                  <td colSpan={7} className="text-center! text-[#888]">
                     Loading...
                   </td>
                 </tr>
               )}
               {services?.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="text-center! text-[#888]">
+                  <td colSpan={7} className="text-center! text-[#888]">
                     No services yet.
                   </td>
                 </tr>
@@ -64,7 +65,10 @@ export default function SpaServicesTable({
                   <td className="font-semibold">{service.name}</td>
                   <td className="wrap">{service.short_description}</td>
                   <td>
-                    <img src={service.main_image_url} alt={service.name} className="size-20 rounded-md object-cover" />
+                    <img loading="lazy" src={service.main_image_url} alt={service.name} className="size-20 rounded-md object-cover" />
+                  </td>
+                  <td>
+                    <img loading="lazy" src={service.side_image_url} alt={`${service.name} side`} className="size-20 rounded-md object-cover" />
                   </td>
                   <td>
                     <div className="flex gap-3">

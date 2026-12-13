@@ -95,7 +95,7 @@ function ProductFormBody({ product, onClose }: Omit<ProductFormModalProps, 'open
       {product ? (
         <div className="mb-3">
           <div className="form-label">Current Image</div>
-          <img src={product.image_url} alt={product.name} className="h-37.5 rounded-lg object-cover" />
+          <img loading="lazy" src={product.image_url} alt={product.name} className="h-37.5 rounded-lg object-cover" />
         </div>
       ) : (
         <div className="mb-3 rounded-md border-l-4 border-[#0dcaf0] bg-[#e7f8fc] px-3 py-2 text-sm text-[#055160]">
@@ -105,7 +105,7 @@ function ProductFormBody({ product, onClose }: Omit<ProductFormModalProps, 'open
       <InputGroup label={product ? 'New Image (optional)' : 'Image'} error={errors.image}>
         <ImageFileInput onChange={(image) => setForm({ ...form, image })} />
       </InputGroup>
-      {product && <small className="-mt-2 mb-3 block text-[#6c757d]">Leave empty to keep current image</small>}
+      {product && <small className="-mt-2 mb-3 block text-[#6c757d]">Recommended size: 1200 × 800 px. Leave empty to keep current image.</small>}
 
       <div className="-mx-4 -mb-4 flex justify-end gap-2 border-t border-[#dee2e6] p-3">
         <button type="button" className="btn btn-secondary" onClick={onClose}>

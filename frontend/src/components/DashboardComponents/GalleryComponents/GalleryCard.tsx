@@ -14,7 +14,7 @@ export default function GalleryCard({ image, selected, onToggle }: GalleryCardPr
         selected ? 'ring-3 ring-[#f9b8f7]' : ''
       }`}
     >
-      <img src={image.image_url} alt={image.spa_service.name} className="block h-50 w-full object-cover" loading="lazy" />
+      <img loading="lazy" src={image.image_url} alt={image.spa_service.name} className="block h-50 w-full object-cover" />
       <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent px-3 pt-6 pb-2 font-semibold text-white">
         {image.spa_service.name}
       </div>

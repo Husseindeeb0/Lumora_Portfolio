@@ -5,6 +5,13 @@
  * Use them as Tailwind utilities, e.g. text-lumora-pink, bg-lumora-light.
  */
 @theme {
+  /* Tailwind's own breakpoints (same widths), in px instead of rem: Tailwind cannot sort rem and px together,
+     so md: would otherwise win over the live site's min-[992px]: / min-[1200px]: on large screens. */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
   --color-lumora-purple: #b08cff;
   --color-lumora-pink: #de96c0;
   --color-lumora-pink-soft: #f5cce2;
@@ -13,41 +20,66 @@
   --color-lumora-muted: #6c6c78;
   --color-lumora-mauve: #c49bb3;
   --color-lumora-title: #7a4b7a;
+  /* Public site colors, copied from the live site (its gold theme on top of the "Mellis" template). */
+  --color-gold: #c5a059;
+  --color-gold-light: #d4af37;
+  --color-cream: #fcf9f0;
+  --color-ink: #2c2c2c;
+  --color-mellis-black: #27252a;
+  --color-mellis-gray: #89868d;
+  --color-mellis-pink: #de968d;
+  --color-mellis-extra: #fcf5f5;
+  --color-mellis-border: #f0e8e8;
+  --color-footer: #1a1a1a;
+  --color-footer-text: #a6a2ac;
+  --font-poppins: 'Poppins', sans-serif;
+  --font-playfair: 'Playfair Display', serif;
+  --font-baskerville: 'Libre Baskerville', serif;
+  --font-great-vibes: 'Great Vibes', cursive;
   --font-dashboard: 'Manrope', sans-serif;
   --font-login: 'Heebo', sans-serif;
   --font-script: 'Dancing Script', cursive;
-  --animate-sway: sway 5s ease-in-out infinite;
-  --animate-fade-in: fade-in 0.15s linear;
-  --animate-modal-in: modal-in 0.3s ease-out;
+}
 
-  @keyframes sway {
-    0%,
-    100% {
-      transform: rotate(0deg);
-    }
-    50% {
-      transform: rotate(2deg);
-    }
+/*
+ * The public site's page width: the Bootstrap container of the live site (540 / 720 / 960 / 1140 / 1320 px).
+ */
+@utility site-container {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 15px;
+
+  @media (width >= 576px) {
+    max-width: 540px;
+  }
+  @media (width >= 768px) {
+    max-width: 720px;
+  }
+  @media (width >= 992px) {
+    max-width: 960px;
+  }
+  @media (width >= 1200px) {
+    max-width: 1140px;
+  }
+  @media (width >= 1400px) {
+    max-width: 1320px;
+  }
+}
+
+/* Public site base text: headings use Playfair Display (h1-h3) and Libre Baskerville (h4-h6), like the live site. */
+@layer base {
+  .site h1,
+  .site h2,
+  .site h3 {
+    font-family: var(--font-playfair);
+    color: var(--color-mellis-black);
   }
 
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes modal-in {
-    from {
-      transform: translateY(-50px);
-      opacity: 0;
-    }
-    to {
-      transform: none;
-      opacity: 1;
-    }
+  .site h4,
+  .site h5,
+  .site h6 {
+    font-family: var(--font-baskerville);
+    color: var(--color-mellis-black);
   }
 }
 

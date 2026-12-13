@@ -79,6 +79,7 @@ class SpaServicesTest extends TestCase
             ->assertJsonPath('data.0.name', 'Facial')
             ->assertJsonPath('data.1.name', 'Massage')
             ->assertJsonPath('data.0.main_image_url', FakeImageStorage::URL.$facial->main_image_path)
+            ->assertJsonPath('data.0.side_image_url', FakeImageStorage::URL.$facial->side_image_path)
             ->assertJsonMissingPath('data.0.long_description')
             ->assertJsonMissingPath('data.0.benefits');
 

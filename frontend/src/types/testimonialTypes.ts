@@ -26,3 +26,14 @@ export interface UpdateTestimonialRequest {
   testimonial_id: number
   status: TestimonialStatus
 }
+
+/** POST /testimonials (StoreTestimonialRequest), the public "Share Your Experience" form. */
+export interface CreateTestimonialRequest {
+  name: string
+  role: string
+  message: string
+  rating: number
+  image?: File
+  /** Honeypot: hidden from people, so only bots fill it (the backend then saves nothing). */
+  website: string
+}

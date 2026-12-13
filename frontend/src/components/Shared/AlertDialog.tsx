@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
+import { motion } from 'motion/react'
 
 type AlertIcon = 'success' | 'error' | 'warning' | 'info' | 'question'
 
@@ -128,8 +129,9 @@ export function AlertHost() {
   const showConfirm = alert.showConfirmButton ?? true
 
   return (
-    <div
-      className="animate-fade-in fixed inset-0 z-2000 flex items-center justify-center p-2"
+    <motion.div
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15, ease: 'linear' }}
+      className="fixed inset-0 z-2000 flex items-center justify-center p-2"
       style={{ background: alert.backdrop ?? 'rgba(0,0,0,0.4)' }}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
@@ -137,8 +139,9 @@ export function AlertHost() {
         }
       }}
     >
-      <div
-        className="animate-modal-in grid w-[32em] max-w-full justify-items-center rounded-[5px] px-4 pt-0 pb-[1.25em] text-center"
+      <motion.div
+        initial={{ opacity: 0, y: -50 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: 'easeOut' }}
+        className="grid w-[32em] max-w-full justify-items-center rounded-[5px] px-4 pt-0 pb-[1.25em] text-center"
         style={{ background: alert.background ?? '#fff', color: alert.color ?? '#545454', fontFamily: 'inherit' }}
         role="alertdialog"
         aria-modal="true"
@@ -182,7 +185,7 @@ export function AlertHost() {
             )}
           </div>
         )}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   )
 }

@@ -14,7 +14,7 @@ export default function PageBanners() {
       <div className="dashboard-card hover:transform-none!">
         <div className="dashboard-card-header pt-4">Manage Page Banners</div>
         <div className="dashboard-card-body">
-          <p className="mb-3 text-sm text-[#6c757d]">Wide (landscape) images look best; they cover the full width of the page.</p>
+          <p className="mb-3 text-sm text-[#6c757d]">Banners cover the full width of the page.</p>
           <div className="table-responsive">
             <table className="data-table striped hover">
               <thead>

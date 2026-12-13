@@ -32,7 +32,7 @@ class SpaServiceService
     public function getSpaServices(): Collection
     {
         return SpaService::query()
-            ->select(['spa_service_id', 'name', 'short_description', 'main_image_path', 'sort_order'])
+            ->select(['spa_service_id', 'name', 'short_description', 'main_image_path', 'side_image_path', 'sort_order'])
             ->orderBy('sort_order')
             ->get();
     }

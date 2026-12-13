@@ -82,7 +82,7 @@ function AddGalleryImagesForm({ onClose, onUploadingChange }: { onClose: () => v
       </div>
 
       <div className="mb-3 rounded-md border-l-4 border-[#ffae00] bg-[#fff4d6] px-3 py-2 text-sm text-[#7a5200]">
-        <strong>Recommended Image Shape:</strong> Wide (Landscape) images look best in the gallery.
+        <strong>Recommended Image Size:</strong> 1200 × 800 pixels (landscape).
       </div>
 
       <div className="mb-3">

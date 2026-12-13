@@ -1,5 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
+import { motion } from 'motion/react'
 
 interface ModalProps {
   open: boolean
@@ -7,7 +9,7 @@ interface ModalProps {
   title?: ReactNode
   /** sm = 500px (default), lg = 800px. */
   size?: 'sm' | 'lg'
-  /** Centered vertically (default: near the top, like Bootstrap). */
+  /** Centered vertically (default: near the top, like Bootstrap). Auto margins, so a tall window is never cut at the top. */
   centered?: boolean
   headerStyle?: CSSProperties
   titleStyle?: CSSProperties
@@ -24,6 +26,10 @@ const openModals: symbol[] = []
 /**
  * A dialog with a dark backdrop, closed by the X, the Escape key or a click outside.
  * Looks like the Bootstrap modals of the live dashboard.
+ * Rendered into <body> through a portal: a parent with a transform (like the cards that lift on hover) or
+ * overflow: hidden would otherwise trap the fixed backdrop inside that parent.
+ * In <body> it no longer inherits the page's font, so it sets the dashboard's; the public site passes its own
+ * through contentClassName.
  */
 export default function Modal({
   open,
@@ -73,16 +79,17 @@ export default function Modal({
     return null
   }
 
-  return (
-    <div
-      className={`animate-fade-in fixed inset-0 z-1060 flex justify-center overflow-y-auto bg-black/50 px-2 ${centered ? 'items-center' : 'items-start'}`}
+  return createPortal(
+    <motion.div
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15, ease: 'linear' }}
+      className="font-dashboard fixed inset-0 z-1060 flex items-start justify-center overflow-y-auto bg-black/50 px-2 py-7"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose()
         }
       }}
     >
-      <div className={`animate-modal-in my-7 w-full ${size === 'lg' ? 'max-w-200' : 'max-w-125'}`} role="dialog" aria-modal="true">
+      <motion.div initial={{ opacity: 0, y: -50 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: 'easeOut' }} className={`w-full ${centered ? 'my-auto' : ''} ${size === 'lg' ? 'max-w-200' : 'max-w-125'}`} role="dialog" aria-modal="true">
         <div className={`flex flex-col rounded-[0.3rem] border border-black/20 bg-white bg-clip-padding ${contentClassName}`}>
           {!hideHeader && (
             <div className="flex items-center justify-between rounded-t-[0.3rem] border-b border-[#dee2e6] p-4" style={headerStyle}>
@@ -97,7 +104,8 @@ export default function Modal({
           <div className="relative flex-auto p-4">{children}</div>
           {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#dee2e6] p-3">{footer}</div>}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>,
+    document.body,
   )
 }

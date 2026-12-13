@@ -97,7 +97,7 @@ export default function Collection() {
                       {product.price !== null ? `$${product.price}` : <span className="text-[#999]">Price on Request</span>}
                     </td>
                     <td>
-                      <img src={product.image_url} alt={product.name} className="size-15 rounded-lg object-cover" />
+                      <img loading="lazy" src={product.image_url} alt={product.name} className="size-15 rounded-lg object-cover" />
                     </td>
                     <td>
                       <div className="flex gap-3">

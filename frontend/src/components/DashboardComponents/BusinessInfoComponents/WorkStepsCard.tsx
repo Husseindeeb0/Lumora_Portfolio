@@ -51,7 +51,7 @@ function WorkStepEditForm({ step, onClose }: { step: WorkStep; onClose: () => vo
       {errors.description && <div className="form-error">{errors.description}</div>}
       <label className="form-label mt-2">Image</label>
       <ImageFileInput onChange={(image) => setForm({ ...form, image })} />
-      <small className="text-[#6c757d]">Leave empty to keep the current image.</small>
+      <small className="text-[#6c757d]">Recommended size: 800 × 800 px (square). Leave empty to keep the current image.</small>
       {errors.image && <div className="form-error">{errors.image}</div>}
       <div className="-mx-4 mt-4 -mb-4 flex justify-end gap-2 border-t border-[#dee2e6] p-3">
         <button type="button" className="btn btn-secondary" onClick={onClose}>
@@ -81,7 +81,7 @@ export default function WorkStepsCard() {
           >
             <div className="relative h-35 w-full overflow-hidden">
               {step.image_url ? (
-                <img src={step.image_url} alt={step.title} className="size-full object-cover transition duration-300 group-hover:scale-105" />
+                <img loading="lazy" src={step.image_url} alt={step.title} className="size-full object-cover transition duration-300 group-hover:scale-105" />
               ) : (
                 <div className="flex size-full items-center justify-center bg-[#f7eefa] text-[#b9a3c9]">
                   <ImageOff size={28} />

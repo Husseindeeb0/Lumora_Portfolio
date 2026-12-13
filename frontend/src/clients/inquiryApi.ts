@@ -1,13 +1,18 @@
 import { api } from '../store'
-import type { Inquiry, InquiryListParams, UpdateInquiryRequest } from '../types/inquiryTypes'
+import type { CreateInquiryRequest, Inquiry, InquiryListParams, UpdateInquiryRequest } from '../types/inquiryTypes'
 import type { ItemResponse, PaginatedResponse } from '../types/sharedTypes'
 
-/** InquiryController: the contact form messages ("Contacts" in the sidebar). */
+/** InquiryController: the public contact form and its messages in the dashboard ("Contacts" in the sidebar). */
 export const inquiryApi = api.injectEndpoints({
   endpoints: (build) => ({
     getInquiries: build.query<PaginatedResponse<Inquiry>, InquiryListParams>({
       query: (params) => ({ url: 'inquiries', params }),
       providesTags: ['Inquiry'],
+    }),
+    /** Public. The answer never echoes the message back. */
+    createInquiry: build.mutation<void, CreateInquiryRequest>({
+      query: (body) => ({ url: 'inquiries', method: 'POST', body }),
+      invalidatesTags: ['Inquiry'],
     }),
     updateInquiry: build.mutation<Inquiry, UpdateInquiryRequest>({
       query: ({ inquiry_id, ...body }) => ({ url: `inquiries/${inquiry_id}`, method: 'PATCH', body }),
@@ -22,4 +27,5 @@ export const inquiryApi = api.injectEndpoints({
   }),
 })
 
-export const { useGetInquiriesQuery, useUpdateInquiryMutation, useDeleteInquiryMutation } = inquiryApi
+export const { useGetInquiriesQuery, useCreateInquiryMutation, useUpdateInquiryMutation, useDeleteInquiryMutation } =
+  inquiryApi

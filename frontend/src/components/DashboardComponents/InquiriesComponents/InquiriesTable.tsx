@@ -23,7 +23,7 @@ export function formatDateTime(isoDate: string): string {
 }
 
 /** Testimonial form link sent to customers whose request is done. */
-const TESTIMONIAL_LINK = `${window.location.origin}/testimonial`
+const TESTIMONIAL_LINK = `${window.location.origin}/?testimonial=add`
 
 /**
  * Opens WhatsApp with a ready message, like the live dashboard: "in progress" for an unread inquiry,

@@ -3,6 +3,18 @@ export const SOCIAL_PLATFORMS = ['facebook', 'instagram', 'tiktok', 'whatsapp', 
 
 export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number]
 
+/** The display name of each platform. */
+export const PLATFORM_NAMES: Record<SocialPlatform, string> = {
+  facebook: 'Facebook',
+  instagram: 'Instagram',
+  tiktok: 'TikTok',
+  whatsapp: 'WhatsApp',
+  youtube: 'YouTube',
+  x: 'X',
+  linkedin: 'LinkedIn',
+  snapchat: 'Snapchat',
+}
+
 /** SocialLinkResource. */
 export interface SocialLink {
   social_link_id: number

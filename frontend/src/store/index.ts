@@ -79,9 +79,11 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> =
     result = await rawBaseQuery(args, api, extraOptions)
   }
 
-  // 401 = the session ended: go back to the login page (except for the calls that check it).
+  // 401 = the session ended: go back to the login page (except for the calls that check it). Only on the
+  // dashboard: the public site never needs a login.
   const url = typeof args === 'string' ? args : args.url
-  if (result.error?.status === 401 && !url.startsWith('auth/') && window.location.pathname !== LOGIN_PATH) {
+  const onDashboard = window.location.pathname.startsWith('/dashboard')
+  if (result.error?.status === 401 && onDashboard && !url.startsWith('auth/') && window.location.pathname !== LOGIN_PATH) {
     window.location.assign(LOGIN_PATH)
   }
 

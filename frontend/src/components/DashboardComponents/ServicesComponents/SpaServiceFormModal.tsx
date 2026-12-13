@@ -119,16 +119,16 @@ function SpaServiceFormBody({ editing, onClose }: { editing: SpaService | null; 
         <div className="mb-3 flex flex-wrap gap-6">
           <div>
             <div className="form-label">Current Main Image</div>
-            <img src={editing.main_image_url} alt="" className="h-30 w-37.5 rounded-lg object-cover" />
+            <img loading="lazy" src={editing.main_image_url} alt="" className="h-30 w-37.5 rounded-lg object-cover" />
           </div>
           <div>
             <div className="form-label">Current Side Image</div>
-            <img src={editing.side_image_url} alt="" className="h-30 w-37.5 rounded-lg object-cover" />
+            <img loading="lazy" src={editing.side_image_url} alt="" className="h-30 w-37.5 rounded-lg object-cover" />
           </div>
         </div>
       ) : (
         <div className="mb-3 rounded-md border-l-4 border-[#0dcaf0] bg-[#e7f8fc] px-3 py-2 text-sm text-[#055160]">
-          <strong>Both images are required.</strong> JPG, PNG or WEBP, up to 1 MB.
+          <strong>Both images are required.</strong> Recommended size: 1200 × 800 pixels each.
         </div>
       )}
       <InputGroup label="Main Image" error={errors.main_image}>
@@ -137,7 +137,7 @@ function SpaServiceFormBody({ editing, onClose }: { editing: SpaService | null; 
       <InputGroup label="Side Image" error={errors.side_image}>
         <ImageFileInput onChange={(file) => setForm({ ...form, side_image: file })} />
       </InputGroup>
-      {editing && <small className="-mt-2 mb-3 block text-[#6c757d]">Leave empty to keep the current image.</small>}
+      {editing && <small className="-mt-2 mb-3 block text-[#6c757d]">Recommended size: 1200 × 800 px. Leave empty to keep the current image.</small>}
 
       <div className="-mx-4 -mb-4 flex justify-end gap-2 border-t border-[#dee2e6] p-3">
         <button type="button" className="btn btn-secondary" onClick={onClose}>

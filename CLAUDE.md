@@ -5,7 +5,8 @@ It copies the existing features, data, colors and animations. The UI may be impr
 removed or redesigned without the user's approval. Never change anything on the live site or its admin.
 
 - `backend/`: Laravel 13, Sanctum (cookie/SPA auth), Eloquent, MySQL locally (tests use in-memory SQLite).
-- `frontend/`: React 19 + Vite, **TypeScript only** (`.ts`/`.tsx`, strict), Tailwind CSS v4, React Router, RTK Query, lucide-react.
+- `frontend/`: React 19 + Vite, **TypeScript only** (`.ts`/`.tsx`, strict), Tailwind CSS v4, React Router, RTK Query, lucide-react,
+  `motion` (Framer Motion) for animations, `react-icons` only for brand logos, `flag-icons` for country flags.
 
 The user is an intern who knows .NET well and is new to Laravel. Explain Laravel ideas by comparing
 them to .NET when that helps.
@@ -141,8 +142,45 @@ Everything is under `frontend/src/`. Folders, not single files; folder names are
 - `toFormData(fields, 'PATCH')` (in the store) builds file uploads: undefined = not sent, null = sent as `""`
   (cleared). Edit forms send only the fields that changed (sent-keys style). `getErrorMessage(error)` gives
   Laravel's first validation error or message.
+- Tools: Tailwind first (CSS only where Tailwind cannot do it: `@theme` colors/fonts, `@utility site-container`,
+  the dashboard's form classes). Breakpoints are in px in `@theme` (same widths as Tailwind's), so `md:` and the
+  live site's `min-[992px]:` sort correctly; never use rem breakpoints. Animations with Motion (`motion/react`), no CSS keyframes. lucide-react for
+  icons; react-icons (`fa6`) only for brand logos (`components/Shared/SocialIcon`). Opening animations only on
+  dashboard modals/alerts: some windows clear their data on close, so an exit animation would show them empty.
+- Each component asks for its own data where it is shown (nothing is prefetched). Several components share one
+  cached request through `selectFromResult` (e.g. each homepage section reads its slice of `GET /home`; the
+  menu, footer, booking buttons and contact page share `GET /business-info` and `GET /spa-services`).
+  Benefits are loaded only on a service's page (`GET /spa-services/{id}`).
+- The 401 redirect to the login page happens only under `/dashboard`.
+- Route splitting (approved): `App.tsx` loads every page and `DashboardLayout` with `React.lazy`, so each page is its
+  own file. `Suspense` with `PageLoader` sits inside both layouts (the menu stays visible) and around all routes.
+  New pages must be added with `lazy(() => import(...))`. `PublicLayout` is a normal import.
 
-### Dashboard (implemented: all pages; the public site is not built yet)
+### Public site (implemented)
+
+- Copies the live site (texts, colors, fonts, layout, animations). Routes under `PublicLayout` (top bar,
+  sticky menu with the services dropdown, mobile menu, footer; scrolls to the top on a new page): `/`,
+  `/collection`, `/services`, `/services/:spaServiceId`, `/gallery`, `/contact`; unknown paths go to `/`.
+- `components/Shared/`: `AnimatedButton` (the live "thm-btn" fill from the bottom-left corner), `BookingLink`
+  (every "Book now" opens WhatsApp with the primary phone, else `/contact`), `Carousel` (Motion, seamless loop,
+  autoplay paused on hover, arrows, swipe), `Reveal` (fade-up on scroll, replaces AOS/WOW), `PageBanner`,
+  `GradientTitle`, `ServiceCard`, `SocialIcon`, `HeaderTopBar`, `MainMenu`, `MobileNav`, `Footer`.
+- Images (user's decision): the homepage shows `PageLoader` until all slider images of this screen size are loaded
+  (`HomeComponents/useHeroSlides`, 8 s at most); every other image has `loading="lazy"`, written before `src`.
+  Logos and page banners (CSS backgrounds at the top of the page) load at once.
+- Different from the live site on purpose (user's decisions): slider dots in their own row under the slider; no
+  animation on the "Get to know us" photo and flower; in "How It Works" the photo and its own gold
+  ring grow on hover inside a fixed outer ring; top bar social icons get a line under them on hover instead of growing.
+- Static images in `frontend/public/images/` (logos, welcome shape, stat icons). The live site's missing
+  (404) decoration images are skipped.
+- The testimonial form opens from the homepage with `?testimonial=add` (the link in the dashboard's
+  "service done" WhatsApp message). There is no public testimonials list and no team section (like the live site).
+- Contact: map of the first saved location (`maps.google.com/maps?q=...&output=embed`, no API key), own
+  country list in `ContactComponents/countries.ts` with flag-icons, `?service=<id>` preselects the service
+  (gallery "Take Appointment"). Both public forms have the `website` honeypot.
+- The footer says "© Copyright <year> by Lumora" (the live site credits "violet pro").
+
+### Dashboard (implemented: all pages)
 
 - Copies the live dashboard's look (colors, fonts, texts, animations) with lucide icons; tables scroll
   inside their card instead of overflowing. Routes: `/dashboard/login`, `/dashboard` (Testimonials is the
@@ -161,7 +199,7 @@ Everything is under `frontend/src/`. Folders, not single files; folder names are
   form only while open, so it starts from the current values (no reset effects).
 - No counting endpoint: counters use list lengths and paginated `meta.total`.
 - Gallery uploads several images as one request each; bulk delete deletes one by one.
-- lucide-react has no brand logos, so social platforms show as named pills.
+- Social platforms show their brand logo (react-icons) and name (`PLATFORM_NAMES` in `socialLinkTypes.ts`).
 
 ## Features
 
@@ -170,8 +208,8 @@ Everything is under `frontend/src/`. Folders, not single files; folder names are
 | Auth | No tables. Login, logout, current admin ("me"). Session cookie auth |
 | Admins | `admins` (model `Admin`, also the auth model). List, add, edit, delete. Editing your own profile uses the same edit endpoint |
 | HomeContent (implemented, tests in `tests/Feature/HomeContent`) | Public `GET /home` (one cached response for the whole page). Admin: one `PATCH /home-content` for all its texts and both images (only sent fields change; no separate image endpoints), and separate CRUD per table. `StatKey` enum. `home_contents` (one row: about_text, about_image, mission, vision, services_section_title, extra_services_background), `sliders` (type desktop/mobile), `work_steps` (3 predefined), `stats` (4 predefined, by `key`), `extra_services` |
-| BusinessInfo (implemented, tests in `tests/Feature/BusinessInfo`) | Public `GET /business-info` (cached like `/home`: phones, emails, locations, social links, working hours). Admin: CRUD per table + `PUT /<table>/order`. `phones` (exactly one `is_primary` while phones exist: the first is primary, marking another moves it, deleting the primary passes it to the first remaining; unmarking the primary is a 409), `contact_details` (type email/location; email values must be valid emails), `social_links` (`SocialPlatform` enum, each platform once, http/https URLs), `working_hours` (`Weekday` enum, day 1 = Monday ... 7 = Sunday, each day once, `HH:MM`, closes after opens; a missing day is closed). No seeder: the user wants it empty for now |
-| SpaServices (implemented, tests in `tests/Feature/SpaServices`) | `SpaServiceController`: public `GET /spa-services` (short list: name, short description, main image, in order) and `GET /spa-services/{id}` (details + benefits); admin add (both images required, Standard, folder `spa-services`), PATCH, `PUT /spa-services/order`, delete (409 while gallery images use it; benefits cascade; inquiries keep a null service; both images queued for deletion). A new name clears the gallery cache. `ServiceBenefitController`: `/spa-services/{spaService}/benefits` list/add/PATCH/delete + `PUT .../order`, with `scopeBindings()` (another service's benefit is 404, prevents IDOR). No pagination, no cache. `spa_services` (name unique, max 100), `service_benefits` |
+| BusinessInfo (implemented, tests in `tests/Feature/BusinessInfo`) | Public `GET /business-info` (cached like `/home`: phones, emails, locations, social links, working hours). Admin: CRUD per table + `PUT /<table>/order`. `phones` (exactly one `is_primary` while phones exist: the first is primary, marking another moves it, deleting the primary passes it to the first remaining; unmarking the primary is a 409), `contact_details` (type email/location; email values must be valid emails), `social_links` (`SocialPlatform` enum, each platform once, http/https URLs), `working_hours` (`Weekday` enum, day 1 = Monday ... 7 = Sunday, each day once, `HH:MM`, closes after opens; a missing day is closed). Sample data only from the dev seeder `BusinessInfoSeeder` |
+| SpaServices (implemented, tests in `tests/Feature/SpaServices`) | `SpaServiceController`: public `GET /spa-services` (short list: name, short description, main and side image, in order) and `GET /spa-services/{id}` (details + benefits); admin add (both images required, Standard, folder `spa-services`), PATCH, `PUT /spa-services/order`, delete (409 while gallery images use it; benefits cascade; inquiries keep a null service; both images queued for deletion). A new name clears the gallery cache. `ServiceBenefitController`: `/spa-services/{spaService}/benefits` list/add/PATCH/delete + `PUT .../order`, with `scopeBindings()` (another service's benefit is 404, prevents IDOR). No pagination, no cache. `spa_services` (name unique, max 100), `service_benefits` |
 | Gallery (implemented, tests in `tests/Feature/Gallery`) | One `GalleryImageController`. Public `GET /gallery-images` (all images with their service, newest first, no pagination, cached in `GalleryImageService`; SpaServices calls its `clearCache()` when a service name changes). Admin `/gallery-images`: add (one image, Standard profile, folder `gallery`), PATCH (service and/or image), delete. No ordering. `gallery_images` (each linked to a service) |
 | Collection (implemented, tests in `tests/Feature/Collection`) | One `ProductController`. Public `GET /products` (all, in order, no pagination, no cache). Admin: add (name max 100, description max 1000, optional price 0-99999999.99 with 2 decimals, image required; Standard, folder `collection`), PATCH (null price = "Price on Request"), `PUT /products/order`, delete (image queued for deletion). `products` |
 | Testimonials (implemented, tests in `tests/Feature/Testimonials`) | Public `POST /testimonials`: anyone (admins too, no exception), always starts `pending`, optional photo (Standard, folder `testimonials`), `throttle:testimonials` (`TESTIMONIALS_MAX_PER_HOUR` per IP), honeypot `website`, never echoed back. Approved ones are **not shown on the public site** (the live site shows none); they are for the dashboard only. Admin: paginated list newest first (`PAGINATION_TESTIMONIALS_PER_PAGE`, 10) with `?status=`, show, PATCH `status` only (the visitor's words never change), delete. `testimonials` (rating 1-5) |
@@ -215,6 +253,10 @@ The admin dashboard home is not a feature: its counts come from each feature's l
   service layer must return a clear message); its inquiries are kept with `spa_service_id` set to null.
 - Only one phone may be primary: the service unsets the old one.
 - Seeders create predefined rows with `firstOrCreate`, so running them again changes nothing.
+- Sample-data seeders for local development (`TestimonialSeeder`, `BusinessInfoSeeder`, `ExtraServiceSeeder`,
+  `InquirySeeder`) are not called by `DatabaseSeeder`, so production never gets them; run each with
+  `php artisan db:seed --class=...`. Invented data only (`.test` / `example.com`), no images. They fill a table only
+  while it is empty (testimonials: skip existing name + message) and clear the related public cache.
 - Slider limit: at most `HOME_MAX_SLIDERS_PER_TYPE` (10) per type (`config/home_content.php`), `abort(409)`.
 - `sort_order` + reorder endpoint (decided): sliders, phones, contact details and social links have them.
   Services, benefits (per service) and products have them too. Extra services do not (yet). Gallery images, team members and testimonials have no ordering (user's decision).

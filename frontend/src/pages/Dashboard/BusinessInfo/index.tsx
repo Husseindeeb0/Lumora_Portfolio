@@ -5,6 +5,7 @@ import DetailsTab from '../../../components/DashboardComponents/BusinessInfoComp
 import SlidersTab from '../../../components/DashboardComponents/BusinessInfoComponents/SlidersTab'
 import WhoWeAreTab from '../../../components/DashboardComponents/BusinessInfoComponents/WhoWeAreTab'
 import PageHeader from '../../../components/DashboardComponents/Shared/PageHeader'
+import { motion } from 'motion/react'
 
 const TABS = [
   { key: 'about', label: 'Whom we are' },
@@ -45,13 +46,13 @@ export default function BusinessInfo() {
           ))}
         </div>
 
-        <div key={activeTab} className="animate-fade-in" role="tabpanel">
+        <motion.div key={activeTab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15, ease: 'linear' }} role="tabpanel">
           {activeTab === 'about' && <WhoWeAreTab />}
           {activeTab === 'contact' && <ContactTab />}
           {activeTab === 'details' && <DetailsTab />}
           {activeTab === 'sliders' && <SlidersTab type="desktop" />}
           {activeTab === 'mobile-sliders' && <SlidersTab type="mobile" />}
-        </div>
+        </motion.div>
       </div>
     </div>
   )

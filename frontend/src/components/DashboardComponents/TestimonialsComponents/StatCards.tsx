@@ -29,19 +29,19 @@ export default function StatCards() {
   ]
 
   return (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
       {cards.map(({ label, value, icon: Icon, background, color }) => (
         <div
           key={label}
-          className="relative flex min-h-32.5 flex-col items-center justify-center overflow-hidden rounded-2xl p-4 text-center shadow-[0_4px_12px_rgba(0,0,0,0.08)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.12)]"
+          className="relative flex min-h-24 min-w-0 flex-col items-center justify-center overflow-hidden rounded-xl px-2 py-3 text-center shadow-[0_4px_12px_rgba(0,0,0,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_10px_24px_rgba(0,0,0,0.12)]"
           style={{ background, color }}
         >
           {/* The two soft bubbles in the corners of the live cards. */}
-          <span className="pointer-events-none absolute -top-5 -right-5 size-20 rounded-full bg-white/25" />
-          <span className="pointer-events-none absolute -bottom-6 -left-6 size-16 rounded-full bg-white/20" />
-          <Icon size={32} className="relative mb-2" />
-          <h5 className="relative text-lg font-semibold">{label}</h5>
-          <h2 className="relative text-[2rem] leading-tight font-medium">{value ?? '…'}</h2>
+          <span className="pointer-events-none absolute -top-4 -right-4 size-14 rounded-full bg-white/25" />
+          <span className="pointer-events-none absolute -bottom-5 -left-5 size-12 rounded-full bg-white/20" />
+          <Icon size={22} className="relative mb-1" />
+          <h5 className="relative truncate text-sm font-semibold max-w-full">{label}</h5>
+          <h2 className="relative text-2xl leading-tight font-medium">{value ?? '…'}</h2>
         </div>
       ))}
     </div>

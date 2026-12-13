@@ -68,19 +68,21 @@ function TeamMemberFormBody({ member, onClose }: Omit<TeamMemberFormModalProps, 
       <InputGroup label="Member Name" error={errors.name}>
         <input className="form-control" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
       </InputGroup>
-      <InputGroup label="Role" error={errors.role}>
+      <InputGroup label="Job Title" error={errors.role}>
         <input className="form-control" value={form.role} onChange={(event) => setForm({ ...form, role: event.target.value })} />
       </InputGroup>
       {member && (
         <div className="mb-3">
           <div className="form-label">Current Image</div>
-          <img src={member.image_url} alt={member.name} className="h-37.5 rounded-lg object-cover" />
+          <img loading="lazy" src={member.image_url} alt={member.name} className="h-37.5 rounded-lg object-cover" />
         </div>
       )}
       <InputGroup label={member ? 'New Image' : 'Image'} error={errors.image}>
         <ImageFileInput onChange={(image) => setForm({ ...form, image })} />
       </InputGroup>
-      {member && <small className="-mt-2 mb-3 block text-[#6c757d]">Leave empty to keep current image.</small>}
+      <small className="-mt-2 mb-3 block text-[#6c757d]">
+        Recommended size: 800 × 1000 px (portrait).{member && ' Leave empty to keep current image.'}
+      </small>
       <div className="-mx-4 -mb-4 flex justify-end gap-2 border-t border-[#dee2e6] p-3">
         <button type="button" className="btn btn-secondary" onClick={onClose}>
           Close

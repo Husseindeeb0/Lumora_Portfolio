@@ -50,7 +50,7 @@ export default function WhoWeAreTab() {
         {editButton(() => setAboutOpen(true), 'Edit About')}
         <h5 className="info-card-title">About</h5>
         {homeContent.about_image_url && (
-          <img src={homeContent.about_image_url} alt="About" className="mb-3 max-h-37.5 w-full rounded-[10px] object-cover" />
+          <img loading="lazy" src={homeContent.about_image_url} alt="About" className="mb-3 max-h-37.5 w-full rounded-[10px] object-cover" />
         )}
         <div className="info-card-text max-h-80 overflow-y-auto text-justify whitespace-pre-line">{homeContent.about_text ?? empty}</div>
       </div>

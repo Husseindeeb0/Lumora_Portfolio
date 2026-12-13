@@ -5,6 +5,7 @@ import { useLogoutMutation } from '../../../clients/authApi'
 import { api, store } from '../../../store'
 import type { CurrentAdmin } from '../../../types/authTypes'
 import ProfileModal from './ProfileModal'
+import { AnimatePresence, motion } from 'motion/react'
 
 interface NavbarProps {
   admin: CurrentAdmin
@@ -65,12 +66,18 @@ export default function Navbar({ admin, sidebarOpen, onToggleSidebar }: NavbarPr
             onClick={() => setMenuOpen((open) => !open)}
             className="flex cursor-pointer items-center gap-2 font-semibold text-lumora-pink"
           >
-            <img src="/images/default-avatar.jpg" alt="" className="size-10 rounded-full object-cover" />
+            <img loading="lazy" src="/images/default-avatar.jpg" alt="" className="size-10 rounded-full object-cover" />
             <span className="hidden sm:inline">{admin.name}</span>
             <ChevronDown size={16} className={`transition-transform ${menuOpen ? 'rotate-180' : ''}`} />
           </button>
-          {menuOpen && (
-            <div className="animate-fade-in absolute right-0 mt-3 w-44 overflow-hidden rounded-b-lg border border-lumora-pink-soft bg-white py-1 shadow-[0_6px_18px_rgba(176,140,255,0.15)]">
+          <AnimatePresence>
+            {menuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.15 }}
+              className="absolute right-0 mt-3 w-44 overflow-hidden rounded-b-lg border border-lumora-pink-soft bg-white py-1 shadow-[0_6px_18px_rgba(176,140,255,0.15)]">
               <button
                 type="button"
                 onClick={() => {
@@ -88,8 +95,9 @@ export default function Navbar({ admin, sidebarOpen, onToggleSidebar }: NavbarPr
               >
                 Logout
               </button>
-            </div>
-          )}
+            </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </nav>
 

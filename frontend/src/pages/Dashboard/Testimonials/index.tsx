@@ -13,6 +13,7 @@ import {
 import { getErrorMessage } from '../../../store'
 import type { CurrentAdmin } from '../../../types/authTypes'
 import type { Testimonial, TestimonialStatus } from '../../../types/testimonialTypes'
+import { motion } from 'motion/react'
 
 /** The dashboard home: welcome text, the four counters and the testimonials to moderate. */
 export default function Testimonials() {
@@ -109,12 +110,13 @@ export default function Testimonials() {
   return (
     <div>
       <div className="py-6 text-center">
-        <h2
-          className="animate-fade-in text-[1.8rem] font-bold text-[#d67ca7]"
+        <motion.h2
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15, ease: 'linear' }}
+          className="text-[1.8rem] font-bold text-[#d67ca7]"
           style={{ textShadow: '0 2px 6px rgba(222,150,192,0.25)' }}
         >
           Welcome back, <span className="text-[#b84b7d]">{admin.name}</span>
-        </h2>
+        </motion.h2>
       </div>
 
       <StatCards />
