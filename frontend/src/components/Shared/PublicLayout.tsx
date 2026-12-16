@@ -1,5 +1,6 @@
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import ErrorBoundary from './ErrorBoundary'
 import Footer from './Footer'
 import HeaderTopBar from './HeaderTopBar'
 import MainMenu from './MainMenu'
@@ -27,9 +28,11 @@ export default function PublicLayout() {
       <MainMenu onOpenMobileMenu={() => setMobileMenuOpen(true)} />
       <MobileNav open={mobileMenuOpen} onClose={closeMobileMenu} />
       <main>
-        <Suspense fallback={<PageLoader />}>
-          <Outlet />
-        </Suspense>
+        <ErrorBoundary resetKey={pathname}>
+          <Suspense fallback={<PageLoader />}>
+            <Outlet />
+          </Suspense>
+        </ErrorBoundary>
       </main>
       <Footer />
     </div>

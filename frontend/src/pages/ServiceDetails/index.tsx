@@ -13,9 +13,12 @@ import PageBanner from '../../components/Shared/PageBanner'
 export default function ServiceDetails() {
   const id = Number(useParams().spaServiceId)
   const validId = Number.isInteger(id) && id > 0
-  const { data: service, isLoading, isError } = useGetSpaServiceQuery(validId ? id : skipToken)
+  const { data: service, isLoading, isFetching, error, refetch } = useGetSpaServiceQuery(validId ? id : skipToken)
 
-  if (!validId || isError) {
+  // Only a 404 means the service is gone; any other error (server down, no connection) is worth another try.
+  const notFound = !validId || (error !== undefined && 'status' in error && error.status === 404)
+
+  if (notFound) {
     return (
       <>
         <PageBanner bannerKey="services" title="Service not found" crumbs={[{ label: 'Services', to: '/services' }]} className="mb-7.5" />
@@ -24,6 +27,25 @@ export default function ServiceDetails() {
           <Link to="/services" className="font-semibold text-gold hover:text-mellis-black">
             See all our services
           </Link>
+        </div>
+      </>
+    )
+  }
+
+  if (error) {
+    return (
+      <>
+        <PageBanner bannerKey="services" title="Services" className="mb-7.5" />
+        <div className="site-container py-20 text-center" role="alert">
+          <p className="mb-6">We could not load this service. Please check your connection and try again.</p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="cursor-pointer font-semibold text-gold hover:text-mellis-black disabled:opacity-65"
+          >
+            {isFetching ? 'Loading...' : 'Try again'}
+          </button>
         </div>
       </>
     )

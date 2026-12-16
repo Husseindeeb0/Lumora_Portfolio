@@ -154,6 +154,8 @@ Everything is under `frontend/src/`. Folders, not single files; folder names are
 - The 401 redirect to the login page happens only under `/dashboard`.
 - Route splitting (approved): `App.tsx` loads every page and `DashboardLayout` with `React.lazy`, so each page is its
   own file. `Suspense` with `PageLoader` sits inside both layouts (the menu stays visible) and around all routes.
+  `Shared/ErrorBoundary` wraps each of those `Suspense`s: a crashed page or a failed page download shows a message and
+  a reload button, the menu keeps working, and opening another page clears it (`resetKey`).
   New pages must be added with `lazy(() => import(...))`. `PublicLayout` is a normal import.
 
 ### Public site (implemented)

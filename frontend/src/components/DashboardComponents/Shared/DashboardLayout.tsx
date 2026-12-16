@@ -1,7 +1,8 @@
 import { Suspense, useState } from 'react'
-import { Navigate, Outlet } from 'react-router-dom'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { LoaderCircle } from 'lucide-react'
 import { useGetMeQuery } from '../../../clients/authApi'
+import ErrorBoundary from '../../Shared/ErrorBoundary'
 import PageLoader from '../../Shared/PageLoader'
 import Navbar from './Navbar'
 import Sidebar from './Sidebar'
@@ -13,6 +14,7 @@ const LARGE_SCREEN = '(min-width: 992px)'
  * the navbar and the page. A 401 sends the visitor to the login page.
  */
 export default function DashboardLayout() {
+  const { pathname } = useLocation()
   const { data: admin, isLoading, isError } = useGetMeQuery()
   // Open on large screens, closed on phones (where it covers the page).
   const [sidebarOpen, setSidebarOpen] = useState(() => window.matchMedia(LARGE_SCREEN).matches)
@@ -43,9 +45,11 @@ export default function DashboardLayout() {
       )}
       <Navbar admin={admin} sidebarOpen={sidebarOpen} onToggleSidebar={() => setSidebarOpen((open) => !open)} />
       <main className={`min-h-screen px-4 pt-22.5 pb-8 transition-all duration-500 ${sidebarOpen ? 'lg:ml-57.5' : 'ml-0'}`}>
-        <Suspense fallback={<PageLoader className="text-lumora-pink" />}>
-          <Outlet context={admin} />
-        </Suspense>
+        <ErrorBoundary resetKey={pathname}>
+          <Suspense fallback={<PageLoader className="text-lumora-pink" />}>
+            <Outlet context={admin} />
+          </Suspense>
+        </ErrorBoundary>
       </main>
     </div>
   )
