@@ -13,8 +13,7 @@
     // Only API calls run the Worker (worker/index.ts), which forwards them to Laravel on Render.
     "run_worker_first": ["/api/*", "/sanctum/*"]
   },
-  "vars": {
-    // The Render address of the Laravel API (Render shows it at the top of the service's page).
-    "API_ORIGIN": "https://lumora-api.onrender.com"
-  }
+  // API_ORIGIN (the Render address of the Laravel API) is set in the Cloudflare dashboard:
+  // Worker > Settings > Variables and Secrets. keep_vars stops a deploy from deleting it.
+  "keep_vars": true
 }

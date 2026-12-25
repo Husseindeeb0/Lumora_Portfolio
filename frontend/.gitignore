@@ -25,3 +25,6 @@ dist-ssr
 
 # Cloudflare (wrangler) local files
 .wrangler
+
+# Local settings (copy .env.example)
+.env

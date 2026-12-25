@@ -8,7 +8,7 @@
  */
 
 interface Env {
-  /** The Render address of the Laravel API, set in wrangler.jsonc. */
+  /** The Render address of the Laravel API, set in the Cloudflare dashboard (Settings > Variables and Secrets). */
   API_ORIGIN: string
 }
 

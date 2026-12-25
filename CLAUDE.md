@@ -213,6 +213,10 @@ Everything is under `frontend/src/`. Folders, not single files; folder names are
   `backend/docker-start.sh` (`config:cache`, `route:cache`, `event:cache`; not `optimize`, which fails because there is
   no `resources/views`; then `migrate --force`, the queue worker in a restart loop in the background,
   then Apache): one container runs the web server and the queue worker together (user's decision).
+- The backend address is the `API_ORIGIN` variable everywhere: `frontend/.env` (git-ignored, from `.env.example`) for the
+  Vite proxy locally, the Cloudflare dashboard (Worker > Settings > Variables and Secrets) in production; `wrangler.jsonc`
+  has `keep_vars: true` so deploys keep it. No `VITE_` prefix, so it never reaches the browser's JavaScript.
+- Cloudflare deploys from GitHub (Workers Builds): root `frontend`, build `npm run build`, deploy `npx wrangler deploy`.
 - No custom domain (user's decision). `frontend/worker/index.ts` forwards `/api/*` and `/sanctum/*` to Render, so the
   browser sees one site and Sanctum's cookies stay first-party, like the Vite proxy locally. It sets
   `X-Forwarded-For` to the visitor's `CF-Connecting-IP`; `bootstrap/app.php` trusts all proxies so `$request->ip()`
