@@ -35,11 +35,21 @@ services:
       - key: SANCTUM_STATEFUL_DOMAINS
         sync: false
 
-      # Neon's connection string (Connect > the direct one, not "-pooler"), it ends with ?sslmode=require
+      # Neon, from its connection string: the direct host (without "-pooler"), user, password, database.
       - key: DB_CONNECTION
         value: pgsql
-      - key: DB_URL
+      - key: DB_HOST
         sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_DATABASE
+        value: neondb
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSLMODE
+        value: require
 
       - key: SESSION_DRIVER
         value: database

@@ -13,8 +13,8 @@ RUN apt-get update \
     && docker-php-ext-install pdo_pgsql gd exif \
     && rm -rf /var/lib/apt/lists/*
 
-# PHP settings. PHP's default upload limit is 2 MB, below our 5 MB image rule, so it is raised here
-# (post_max_size above upload_max_filesize so Laravel can answer a too-big file with a clear message).
+# PHP settings. Both limits stay well above our image size rule (IMAGE_MAX_FILE_SIZE_KB), so a too-big
+# file reaches Laravel, which answers with a clear validation message instead of PHP dropping the upload.
 # OPcache keeps the compiled code in memory; the code never changes inside a running container.
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && { \

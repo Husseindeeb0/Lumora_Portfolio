@@ -210,14 +210,15 @@ Everything is under `frontend/src/`. Folders, not single files; folder names are
   on 2026-12-21). Local development stays on MySQL and tests on SQLite, so queries must work on all three
   (e.g. `whereLike` for case-insensitive search, not `where(..., 'like', ...)`).
 - `backend/Dockerfile` (PHP 8.5 + Apache, `pdo_pgsql`, GD with WebP, EXIF, upload limits) and
-  `backend/docker-start.sh` (`optimize`, `migrate --force`, the queue worker in a restart loop in the background,
+  `backend/docker-start.sh` (`config:cache`, `route:cache`, `event:cache`; not `optimize`, which fails because there is
+  no `resources/views`; then `migrate --force`, the queue worker in a restart loop in the background,
   then Apache): one container runs the web server and the queue worker together (user's decision).
 - No custom domain (user's decision). `frontend/worker/index.ts` forwards `/api/*` and `/sanctum/*` to Render, so the
   browser sees one site and Sanctum's cookies stay first-party, like the Vite proxy locally. It sets
   `X-Forwarded-For` to the visitor's `CF-Connecting-IP`; `bootstrap/app.php` trusts all proxies so `$request->ip()`
   is that IP. Calling the Render URL directly can fake the IP (accepted for the demo).
-- Env vars are set by hand on Render (`sync: false` entries in `render.yaml`); `DB_URL` is Neon's direct
-  connection string with `sslmode=require`.
+- Env vars are set by hand on Render by pasting `backend/.env.production` (git-ignored, left out of the image) into
+  "Add from .env". The database is separate `DB_*` variables from Neon's direct host (no `-pooler`), `DB_SSLMODE=require`.
 - Local data was moved to Neon with a one-time export script (MySQL rows → a PostgreSQL SQL file run in Neon's SQL
   Editor after the first deploy created the tables). Images stay on ImageKit, so nothing else moves.
 

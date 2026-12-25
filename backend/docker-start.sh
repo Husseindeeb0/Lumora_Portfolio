@@ -8,9 +8,12 @@ PORT="${PORT:-80}"
 sed -i "s/^Listen .*/Listen ${PORT}/" /etc/apache2/ports.conf
 sed -i "s/<VirtualHost \*:[0-9]*>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-available/000-default.conf
 
-# Cache the config, routes and views (php artisan optimize), then create or update the tables.
+# Cache the config, routes and events, then create or update the tables.
+# Not `php artisan optimize`: it also caches Blade views, and this API has no resources/views folder.
 # The Render environment variables exist only now, not while the image was built, so this cannot be in the Dockerfile.
-php artisan optimize
+php artisan config:cache
+php artisan route:cache
+php artisan event:cache
 php artisan migrate --force
 chown -R www-data:www-data storage bootstrap/cache
 
