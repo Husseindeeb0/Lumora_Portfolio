@@ -1,0 +1,27 @@
+# What stays out of the Docker image: secrets, things the image builds itself, and development-only files.
+
+# Secrets: Render gives the settings as environment variables instead.
+.env
+.env.*
+
+# Installed by composer inside the image.
+vendor
+
+# Caches and logs from local runs (bootstrap/cache would list the dev-only packages).
+bootstrap/cache/*.php
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/testing/*
+
+# Tests and tools for development only.
+tests
+phpunit.xml
+.phpunit.cache
+.phpunit.result.cache
+boost.json
+AGENTS.md
+CLAUDE.md
+node_modules
+.git

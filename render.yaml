@@ -1,0 +1,65 @@
+# Render Blueprint: the Laravel API (backend/) as a Docker web service, for the demo deployment.
+# The React app is on Cloudflare (frontend/wrangler.jsonc) and forwards /api and /sanctum here.
+# Entries with "sync: false" have no value in Git: Render asks for them when the Blueprint is created.
+services:
+  - type: web
+    name: lumora-api
+    runtime: docker
+    plan: free
+    # Same region as the Neon database (AWS Europe Central, Frankfurt): every request talks to the database.
+    region: frankfurt
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    # Laravel's built-in health route.
+    healthCheckPath: /up
+    # Redeploy only when the backend changes.
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      - key: APP_NAME
+        value: Lumora
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      # Generate one locally with: php artisan key:generate --show
+      - key: APP_KEY
+        sync: false
+      # The Cloudflare address of the site, e.g. https://lumora.<account>.workers.dev
+      - key: APP_URL
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      # The same address without https://, e.g. lumora.<account>.workers.dev
+      - key: SANCTUM_STATEFUL_DOMAINS
+        sync: false
+
+      # Neon's connection string (Connect > the direct one, not "-pooler"), it ends with ?sslmode=require
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        sync: false
+
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_LIFETIME
+        value: "120"
+      # The session cookie is sent only over HTTPS.
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+
+      # Render shows what the container writes to stderr in its Logs tab.
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning
+
+      - key: IMAGEKIT_PRIVATE_KEY
+        sync: false
+      - key: IMAGEKIT_URL_ENDPOINT
+        sync: false

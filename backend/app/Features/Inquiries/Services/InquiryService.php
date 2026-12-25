@@ -21,8 +21,9 @@ class InquiryService
         return Inquiry::query()
             ->with('spaService:spa_service_id,name')
             ->when($isRead !== null, fn ($query) => $query->where('is_read', $isRead))
+            // Case-insensitive on every database (LIKE on MySQL, ILIKE on PostgreSQL).
             // The value is a bound parameter, so it is safe from SQL injection.
-            ->when($name !== null, fn ($query) => $query->where('name', 'like', '%'.$name.'%'))
+            ->when($name !== null, fn ($query) => $query->whereLike('name', '%'.$name.'%'))
             ->latest('inquiry_id')
             ->paginate(config('pagination.inquiries_per_page'));
     }
